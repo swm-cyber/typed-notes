@@ -185,6 +185,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 @media (max-width:600px){.sth .steps{width:100%}.sth .rg{margin:auto}.mt button,.mt .hd{grid-template-columns:minmax(0,1fr) 66px 66px}.step{padding:0 10px}}
 .bar button[aria-disabled=true]{background:var(--tile);color:var(--mut);opacity:.6}.bts{display:flex;gap:8px;margin-top:10px}.bts .pill{flex:1;background:var(--popt)}.bts .pill[aria-pressed=true]{background:var(--band);color:var(--on)}#bookB h3{margin:22px 0 0}#bookB h3:first-child{margin-top:4px}#books .pill small{color:inherit;opacity:.75}
 .foc>span small{font-weight:500;margin-left:4px}.foc .fr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foc .fr button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:74px;padding:11px 14px;border-radius:14px;background:var(--tile);text-align:left}.foc .fr small{font-size:14px;color:var(--mut);font-weight:500}.foc .fr span{display:flex;align-items:center;gap:7px;font-size:16px;margin:0;color:var(--ink)}.foc .fr em{font-style:normal;color:var(--mut);font-size:16px}.it .foc .fr button{background:var(--dot)}.mkc{margin-top:16px}.mkc>span{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:0 0 8px 2px}.it .mkc .pill{background:var(--dot)}.po .wy{color:var(--acc)}.foc p{margin:9px 2px 0;font-size:14px;color:var(--mut);line-height:1.6}
+#todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}#todo[hidden]{display:none}#todo>span{font-size:14px;font-weight:600;color:var(--mut);margin-right:2px}#todo button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:13px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600;white-space:nowrap}#todo i{width:9px;height:9px;border-radius:50%}#todo b{font-weight:700;font-size:16px}
 @media (max-width:600px){#head .w1{grid-column:span 3}.cols{gap:2px}.cols button{font-size:11.5px}.cols span,.cols em{white-space:nowrap}.bar{gap:6px}.bar button:not(.primary){padding:0 2px;font-size:13px;flex:1 1 0}}
 .tc{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--tint);color:var(--acc);font-weight:700;font-size:14px;line-height:1;vertical-align:1px;padding:0 3px}
 .ti{flex-basis:100%;display:grid;gap:5px;font-size:15px;line-height:1.5;color:var(--mut);padding:4px 2px 0}.ti p{color:var(--mut)}.ti b{color:var(--ink);font-weight:600}
@@ -253,6 +254,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
       <nav id="subs" aria-label="과목"></nav>
       <div class="steps"><button type="button" class="step" id="st1" aria-pressed="true">쓰기</button><button type="button" class="step" id="look" aria-pressed="false">모아 보기</button><button type="button" class="step" id="st3" aria-pressed="false">통계</button><button type="button" class="step" id="st4" aria-pressed="false">기준</button></div>
     </div>
+    <div id="todo" role="group" aria-label="오늘 할 것" hidden></div>
     <nav id="nbs2" aria-label="노트 고르기"></nav>
     <p class="notice" id="nojs"><b>여기서는 노트가 안 켜져요.</b> 파일 앱 미리보기 말고, 브라우저나 홈 화면 앱에서 열어 주세요.</p>
     <p class="notice" id="warn" hidden>이 브라우저에는 저장할 수 없어요. 창을 닫으면 적은 것이 사라져요. 사생활 보호 모드라면 일반 창에서 열어 주세요.</p>
@@ -681,7 +683,14 @@ function list(){
   $('#gae').hidden=!N.g||!!only;
   if(N.g){const g=doc().gae||0;$('#gae').innerHTML=`<span>개념 노트로 보낸 암기 부족 ✕</span><button class="ib" data-g="-1" aria-label="하나 빼기"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><b>${g}</b><button class="ib" data-g="1" aria-label="하나 더하기"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>`}
 }
+/* 오늘 할 것: 날짜가 되어 돌아온 것만, 과목과 항목마다 따로 */
+const TODO=['mr','sr','or','ew','es'];
+function todo(){const t=now(),L=[];for(const c of['mr','sr','or']){const n=redoL(c).length;if(n)L.push([c,'다시 풀기',n])}
+  const W=(l,n)=>n&&L.push(['ew','단어 '+l,n]);if(ready.ew){plan().forEach(x=>W(x.i==1&&x.l!='어제'?md(x.d):x.l,x.n));W('하루 끝',wleft(t,0).length)}
+  const e=flat('es').filter(i=>i.kind=='b'&&S(i.sent)&&!i.done&&due(i.d)<=t).length;if(e)L.push(['es','문장 다시 해석',e]);
+  const h=$('#todo');h.hidden=!L.length||!!chk;h.innerHTML=L.length?`<span>오늘 할 것</span>${L.map(([k,l,n])=>`<button type="button" data-todo="${k}"><i style="background:${COL[NB[k].s][0]}"></i>${NB[k].s} ${l}<b>${n}</b></button>`).join('')}`:''}
 function side(){
+  todo();
   const s=NB[nb].s,L=Object.entries(NB).filter(([,v])=>v.s==s),cur=k=>k==nb?'aria-current="page"':'';
   $('#listh').textContent=s+' 노트';
   $('#nbs').innerHTML=L.map(([k,v])=>{const o=D[v.c]||{},n=(o[now()]?.items||[]).length,l=n?0:Object.keys(o).filter(d=>o[d].items?.length&&d<now()).sort().at(-1);return`<button data-nb="${k}" ${cur(k)}><span>${v.n}</span><small>${!ready[v.c]?'&nbsp;':n?`오늘 ${n}개`:l?`마지막 ${md(l)}`:'아직 없어요'}</small></button>`}).join('');
@@ -739,7 +748,7 @@ function tops(){
   const N=NB[nb],h=$('#top');let o='';
   if(only)o=`<div class="box"><b>${esc(only.l||'이 문제')}</b><p>이 발상을 스스로 썼는지 맞대 봐요.</p><div class="pills"><button class="pill" data-back>오답 기록으로 돌아가기</button><button class="pill" data-whole>이 날짜 모두 보기</button></div></div>`;
   else if(N.src){const L=pulls();if(L.length)o=`<div class="box"><b>${N.g?'오답 기록':'풀이 기록'}에서 가져오기</b><p>${N.g?'다시 푼 뒤에 눌러요.':nb=='kh'?'★ 문항이에요. 해설과 대조한 뒤 눌러요.':'해설과 대조한 뒤 눌러요.'}</p><div class="pills">${L.map(([i,n])=>`<button class="pill" data-pull="${i.id}">${N.g?circ(n)+' ':''}${esc(wh(i))}</button>`).join('')}</div></div>`}
-  else if(N.r&&date==now()){const P=duePages(coll()),L=P.slice(0,2).flatMap(d=>waiting(coll(),d).filter(i=>i.td||rd(coll(),d)<=now()).map(i=>[d,i])).sort((a,b)=>a[1].id.slice(-4)<b[1].id.slice(-4)?-1:1);
+  else if(N.r&&date==now()){const P=duePages(coll()),L=redoL(coll()).sort((a,b)=>a[1].id.slice(-4)<b[1].id.slice(-4)?-1:1);
     if(L.length)o=`<div class="box"><b>오늘 다시 풀 문제 ${L.length}개</b><p>섞인 순서예요. 아이디어 노트를 덮고 풀고, 발상을 맞대 본 뒤 결과를 눌러요. 한 줄이라도 힌트를 봤으면 ✕.${P.length>2?` 밀린 날짜가 ${P.length-2}일 더 있어요. 하루에 두 날 치씩.`:''}</p>${L.map(([d,i])=>`<div class="du" data-rd="${d}" data-ri="${i.id}"><b>${esc(wh(i))}</b><span class="ch">${sd(i.s)}</span><small>${md(d)}</small>${resBtns()}</div>`).join('')}</div>`}
   else if(nb=='ew')o=checks();else if(/f$/.test(nb)&&date==now())o=slowBox();
   h.innerHTML=o;
@@ -747,6 +756,8 @@ function tops(){
 /* ---------- 오답 기록 ---------- */
 const sd=(s=[])=>{const o=[];for(const x of s){const l=o.at(-1);if(l&&l[0]==x&&x!='(✕)')l[1]++;else o.push([x,1])}return o.map(([x,n])=>x+(n>1?n:'')).join('')};
 const waiting=(c,d)=>(D[c]?.[d]?.items||[]).filter(i=>i.s?.length&&!i.r&&!i.end);
+/* 오늘 다시 풀 문제: 밀렸으면 하루에 두 날 치까지 */
+const redoL=c=>duePages(c).slice(0,2).flatMap(d=>waiting(c,d).filter(i=>i.td||rd(c,d)<=now()).map(i=>[d,i]));
 const duePages=c=>Object.keys(D[c]||{}).sort().filter(d=>waiting(c,d).some(i=>i.td||rd(c,d)<=now()));
 const resBtns=()=>`<span class="rs"><button class="tg" data-cmp>발상 비교</button>${['○','△','✕'].map(v=>`<button class="tg" data-res="${v}" aria-label="다시 푼 결과 ${v}">${v}</button>`).join('')}</span>`;
 function resLine(it){
@@ -1052,7 +1063,7 @@ async function applyBackup(rep){
 
 /* ---------- 조작 ---------- */
 const setNb=k=>{$('#all').innerHTML='';nb=k;st=null;only=null;chk=null;ls.set('nb',k);try{history.replaceState(null,'','#'+k)}catch{}subAll();render()};
-const subAll=()=>{sub(coll());Object.values(NB).filter(v=>v.s==NB[nb].s).forEach(v=>sub(v.c))};
+const subAll=()=>{sub(coll());TODO.forEach(sub);Object.values(NB).filter(v=>v.s==NB[nb].s).forEach(v=>sub(v.c))};
 const setDate=d=>{if(!d)return;date=d;look=false;only=null;chk=null;render()};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -1077,6 +1088,7 @@ document.addEventListener('click',e=>{
   if(x.whole!==undefined){only=null;return render()}
   if(x.res||x.cmp!==undefined){const p=b.closest('[data-rd]'),d=p.dataset.rd,id=p.dataset.ri;if(x.res)return result(d,id,x.res);
     const a=D[coll()][d].items,n=a.findIndex(i=>i.id==id)+1,l=wh(a[n-1]),bk=date;setNb(NB[nb].r);date=d;only={id,n,l,back:bk};render();return scrollTo(0,0)}
+  if(x.todo){date=now();setNb(x.todo);if(x.todo=='es'){look=true;render()}else if(look){look=false;render()}return scrollTo(0,0)}
   if(x.ck){const[d,i]=x.ck.split(',');return startChk(d,i)}
   if(x.co!==undefined)return openChk();
   if(x.cv!==undefined)return nextChk(x.cv);
