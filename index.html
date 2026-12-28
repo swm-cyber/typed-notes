@@ -225,6 +225,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .pf{position:sticky;bottom:0;margin:0 -24px -24px;padding:14px 24px 20px;background:linear-gradient(transparent,var(--pop) 14px)}.pf .go{width:100%;height:52px;border-radius:15px;background:var(--band);color:var(--on);font-weight:700;font-size:17px}
 #refModal{z-index:52}
 .dt,#all .dt{margin:4px 0 0}.dt summary,#all .dt summary{font-size:15px;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}.dt summary::-webkit-details-marker{display:none}.dt summary::after{content:' +';white-space:pre}.dt[open] summary::after{content:' −'}.dt>div{border-left:3px solid var(--line);padding:4px 0 4px 16px}
+.mkb{border-top:1px solid var(--line);margin-top:4px}.mkt{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:17px;padding:0 4px}.mkt svg{width:14px;height:9px;fill:none;stroke:var(--mut);stroke-width:2}.mkt[aria-expanded=true] svg{transform:rotate(180deg)}#head .f textarea{background:var(--tile)}#head .mkb p{margin:-4px 0 2px}.pg.nums{grid-template-columns:repeat(10,1fr)}.nums .po{justify-content:center;padding:0;min-height:48px}.nums .po>span{flex:none}.nums .po b{font-size:18px}.nums .po u{display:none}.tmv{font-size:30px!important;font-weight:700;color:var(--ink)!important;text-align:center}@media (max-width:600px){.pg.nums{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body>
@@ -334,33 +335,50 @@ const IDEA=(T0,o)=>{const T=T0[0][1];return{
   w:{n:'다음 주',f:[{t:'auto'},pk('cg','의식할 계 교정',FIX('계'),{w:3,own:'교정 이름'}),pk('ch',o?'의식할 해·근 교정':'의식할 해 교정',FIX(o?'해근':'해'),{w:3,own:'교정 이름'}),pk('foc','집중할 태그 · 단원',()=>[['태그',[...T].map(t=>[t,'',TN[t]])],...unitG()],{w:3,m:4,sep:' · ',own:'다른 단원'}),pk('plus','얹는 훈련 (한 주에 하나)',TRN,{w:3})]}}};
 const CON=(ph,u)=>({i:{n:'개념',num:1,cn:1,f:[pk('unit','',UNIT,{w:2,ph:'단원',own:'다른 단원'}),ln('name','',{w:4,big:1,ph,enter:1})]}});
 const no1=i=>i.s?.[0]&&i.s[0]!='○';
+/* 모의고사 날 운영 기록 (실전 운영 규칙 3장): 되도록 눌러서 끝낸다. mk=접어 두는 묶음, old=예전 한 줄 칸(적은 것이 있을 때만), nums=숫자판, tm=시각판(기본 시) */
+const MERR=[['넘기기 늦음','기준에 걸렸는데 계속 붙잡음'],['넘기기 빠름','넘긴 문항이 돌아와서 바로 풀림'],['검토 누락','검토 목록을 안 봐서 틀림'],['마킹','시험지와 답안지의 답이 다름'],['배분','중간 확인·마킹이 늦거나 2회독 시간이 모자람']];
+const CHKL={m:['단답형 답 형식','계 교정 신호','조건마다 대입','경우의 수·확률','발문 다시 읽기'],s:['발문의 ‘옳지 않은’','의식할 교정 신호','단위'],k:['발문의 ‘않은’']};CHKL.o=CHKL.s;CHKL.e=CHKL.k;
+const SHK={k:['첫 세트가 막힘'],e:['듣기에서 답을 놓침']};
+const seq=(a,z)=>[['',Array.from({length:z-a+1},(_,i)=>[String(a+i)])]],splitN=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean),list1=a=>[['',a.map(x=>[x])]];
+const MOCK=(s,T)=>{const N={k:45,e:45,m:30}[s]||25,R=/[mso]/.test(s),many={m:N,sep:', ',nums:1},num=(k,l,o)=>pk(k,l,()=>seq(1,N),{...many,...o}),from=(k,l,src,no,o)=>pk(k,l,p=>[['',splitN(p[src]).map(x=>[x])]],{...many,no,...o}),er=i=>({when:p=>p['md'+i]||p['me'+i]||splitN(p.merr).includes(MERR[i][0])});
+  return[...(R?[ln('mscore','점수',{w:3,num:1,ph:'84'}),pk('mleft','못 푼 문항 수',()=>seq(0,N),{w:3,nums:1})]:[]),tx('mock','전에 적은 기록',{old:1}),
+  ...T.map(([k,l,h])=>pk(k,l,()=>[],{w:T.length>2?2:3,tm:h})),
+  num('mskip','넘긴 문항'),from('mback','돌아와 푼 것','mskip','먼저 넘긴 문항을 골라요.',{w:2}),from('mok','그중 ○','mback','먼저 돌아와 푼 것을 골라요.',{w:2}),pk('mfix','검토로 잡은 실수',()=>seq(0,9),{w:2,nums:1}),
+  pk('merr','운영 실수',()=>[['',MERR]],{m:5,sep:', '}),
+  num('md0','넘기기 늦음: 번호',{w:3,...er(0)}),pk('me0','넘기기 늦음: 막힌 뒤 몇 분',()=>seq(1,20),{w:3,nums:1,...er(0)}),
+  from('md1','넘기기 빠름: 번호','mskip','먼저 넘긴 문항을 골라요.',er(1)),
+  num('md2','검토 누락: 번호',{w:3,...er(2)}),pk('me2','검토 누락: 안 본 것',()=>list1(CHKL[s]),{w:3,m:5,sep:', ',own:'다른 항목',...er(2)}),
+  num('md3','마킹: 번호',er(3)),pk('me4','배분: 무엇이',()=>list1(['중간 확인이 늦음','마킹이 늦음','2회독 시간이 모자람']),{m:3,sep:', ',...er(4)}),
+  pk('mshk','흔들린 순간',()=>list1([...(SHK[s]||[]),'막힌 뒤 다음 문항을 서두름','연달아 막힘','시계를 보고 급해짐','넘길지 망설임',...(s=='k'?[]:['앞 시험이 신경 쓰임'])]),{w:3,m:6,sep:', ',own:'다른 순간'}),num('mshn','흔들린 순간: 번호',{w:3}),
+  tx('mnote','더 적을 것 (안 적어도 돼요)',{r:3})].map(f=>({...f,mk:1}))};
+const mkOn=(c,p)=>!!p&&(Object.values(NB).find(n=>n.c==c)?.head||[]).some(f=>f.mk&&p[f.k]);
 /* w=함께 불러올 모음, src=번호를 가져올 기록 노트, r=짝이 되는 아이디어 노트, head=날짜마다 한 번 적는 칸 */
 const NB={
- kr:{s:'국어',n:'풀이 기록',c:'kr',hint:'답과 근거는 풀면서, 기호는 채점한 뒤에.',head:[ln('src','교재 · 쪽',{w:2,ph:'교재 51~53쪽'}),pk('tag','이번 주 의식 태그',()=>tagG(1),{w:2,m:3,sep:' ',tg:1}),ln('mock','모의고사 날 운영 기록',{w:2})],kinds:{
+ kr:{s:'국어',n:'풀이 기록',c:'kr',hint:'답과 근거는 풀면서, 기호는 채점한 뒤에.',head:[ln('src','교재 · 쪽',{w:3,ph:'교재 51~53쪽'}),pk('tag','이번 주 의식 태그',()=>tagG(1),{w:3,m:3,sep:' ',tg:1}),...MOCK('k',[['mt1','화법과 언어 끝',8],['mt2','독서와 작문 끝',9],['mt3','문학 끝',9]])],kinds:{
    q:{n:'문항',f:[ln('loc','문항',{w:2,big:1,ph:'P.51 15번'}),pk('ans','내 답 (고치면 하나 더)',num5,{w:2,m:3,sep:' → ',row:1}),{t:'star',w:2},tx('why','근거 한 줄',{ph:'2문단 첫 문장'}),{t:'ks',l:'5분 재고민 뒤'},tx('hw','[해설] 근거 (덮고 내 말로)',{when:i=>i.s&&(i.s[0]=='△'||i.s[0]=='✕'&&i.s[1]&&i.s[1]!='○')}),{t:'tog',k:'sign',l:'의식 태그 신호에 표시함'},PACK('포장 (맞힌 ★ 문항)'),TRAPS('오답 선지의 함정 (평가원 ★)')],ref:[['기호 기준','ks'],['판정 순서','kh5 kr3 kr1']]}},
    ex:'P.51 15번  ✕✕★\n내 답 ③ → ②\n근거: 2문단 첫 문장\n[해설] 근거: 2문단 둘째 문장의 조건이 선지에서 빠졌다'},
  kd:{s:'국어',n:'방향성',c:'kd',w:['kr'],src:'kr',hint:'△·✕ 문항마다 한 덩어리씩.',kinds:{
-   q:{n:'문항',f:[ln('loc','문항',{w:4,big:1,ph:'P.51 15번'}),{t:'star',w:2},{t:'tags',g:T.kd},pk('ans','진짜 정답',num5,{w:2,h:1,row:1}),tx('why','정답이 왜 정답인지',{w:4,h:1,ph:'지문 근거로'}),tx('path','내가 왜 그 길로 갔는지',{h:1,ph:'그때 그럴듯해 보인 것'}),{t:'corr',l:'다음엔'},pk('sil','실수 유형',()=>[['',['마킹','답 옮겨 적기','발문의 ‘않은’ 놓침'].map(x=>[x])]],{h:1,w:3,own:'다른 실수 유형',when:i=>(i.tags||[]).includes('실')}),TRAPS('걸린 함정'),PACK('포장 (★ 문항)'),pk('area','제재 (하나만)',()=>[['독서',AREA.slice(0,5).map(x=>[x])],['문학',AREA.slice(5).map(x=>[x])]],{h:1,w:3,opt:'제재'})],ref:[['비교하는 질문','kc1 kc2']]},
+   q:{n:'문항',f:[ln('loc','문항',{w:4,big:1,ph:'P.51 15번'}),{t:'star',w:2},{t:'tags',g:T.kd},pk('ans','진짜 정답',num5,{h:1,row:1}),tx('why','정답이 왜 정답인지',{h:1,ph:'지문 근거로'}),tx('path','내가 왜 그 길로 갔는지',{h:1,r:3,ph:'그때 그럴듯해 보인 것'}),{t:'corr',l:'다음엔'},pk('sil','실수 유형',()=>[['',['마킹','답 옮겨 적기','발문의 ‘않은’ 놓침'].map(x=>[x])]],{h:1,w:3,own:'다른 실수 유형',when:i=>(i.tags||[]).includes('실')}),TRAPS('걸린 함정'),PACK('포장 (★ 문항)'),pk('area','제재 (하나만)',()=>[['독서',AREA.slice(0,5).map(x=>[x])],['문학',AREA.slice(5).map(x=>[x])]],{h:1,w:3,opt:'제재'})],ref:[['비교하는 질문','kc1 kc2']]},
    re:{n:'다시 적음',f:[ln('loc','문항',{big:1}),{t:'tags',g:T.kd,l:'태그'},CORR,{t:'tog',k:'d28',l:'28일 뒤 확인에서 못 떠올림'}]},
    c:{n:'새 교정',f:[CORR]},
    p:{n:'원리 정리',f:[{t:'tags',g:T.kd,l:'어느 태그',one:1},{t:'grp'},tx('sig','신호',H),tx('act','행동',H),tx('note','주의 (함정 계열)',{h:1,ph:'범위 바꾸기·확대 해석'}),pk('names','묶인 교정 이름',it=>[['',namesOf((it.tags||[])[0]).map(n=>[n.k,`${n.sig||''} → ${n.act||''}`])]],{m:9,sep:', ',no:'먼저 태그를 골라요. 그 태그의 교정이 여기 나와요.',own:'교정 이름'})],ref:[['만드는 순서','kp'],['함정 표','kx kx2']]},
-   w:{n:'주간 점검',f:[{t:'auto'},ln('r1','○ 비율 (지난주)',{w:3,ph:'62% (55%)',opt:'○ 비율 직접 적기'}),ln('r2','★ 문항 ○ 비율 (지난주)',{w:3,ph:'40% (30%)',opt:'★ 비율 직접 적기'}),ln('mock','토요일 모의고사 (지난번)',{w:3,ph:'84점 (80점)'}),pk('trap','처음 걸린 함정',()=>trapG(),{w:3,m:9,sep:', '}),pk('next','다음 주 의식 태그 두세 개',()=>tagG(1),{w:3,m:3,sep:' ',tg:1}),pk('plus','얹는 훈련 (한 주에 하나)',TRN,{w:3}),tx('memo','다시 설계할 교정 · 메모')],ref:[['다시 설계하기','kc5'],['의식 태그 정하기','kw2 kw3']]}},
+   w:{n:'주간 점검',f:[{t:'auto'},ln('r1','○ 비율 (지난주)',{w:3,ph:'62% (55%)',opt:'○ 비율 직접 적기'}),ln('r2','★ 문항 ○ 비율 (지난주)',{w:3,ph:'40% (30%)',opt:'★ 비율 직접 적기'}),ln('mock','토요일 모의고사 (지난번)',{w:3,ph:'84점 (80점)'}),pk('trap','처음 걸린 함정',()=>trapG(),{w:3,m:9,sep:', '}),pk('next','다음 주 의식 태그 두세 개',()=>tagG(1),{w:3,m:3,sep:' ',tg:1}),pk('plus','얹는 훈련 (한 주에 하나)',TRN,{w:3}),tx('memo','다시 설계할 교정 · 메모',{r:4})],ref:[['다시 설계하기','kc5'],['의식 태그 정하기','kw2 kw3']]}},
    ex:'P.51 15번  구\n진짜 정답 ②\n정답이 왜 정답인지: 둘째 조건까지 맞는 선지는 ②뿐\n내가 왜 그 길로 갔는지: 앞 조건만 보고 골랐다\n다음엔 [조건 괄호] 인과 표현이 보이면 → 앞뒤 조건 표현에 괄호'},
  kl:{s:'국어',n:'어휘·문법 나열',c:'kv',hint:'이름만 적어요.',kinds:{i:{n:'어휘·문법',num:1,cn:1,f:[ln('name','',{big:1,ph:'비음화',enter:1})]}},ex:'① 비음화\n② 객관적 상관물\n③ 개연성'},
- kc:{s:'국어',n:'어휘·문법 개념',c:'kv',hint:'나열 노트와 같은 번호예요. 떠올린 뒤에 펴요.',kinds:{i:{n:'어휘·문법',num:1,f:[ln('name','이름',{big:1}),tx('mean','뜻 · 설명',H),tx('exm','예문',H)]}},ex:'① 비음화\n받침 ㄱ·ㄷ·ㅂ이 ㄴ·ㅁ 앞에서 ㅇ·ㄴ·ㅁ으로 바뀌는 것\n예: 국물 → [궁물]'},
+ kc:{s:'국어',n:'어휘·문법 개념',c:'kv',hint:'나열 노트와 같은 번호예요. 떠올린 뒤에 펴요.',kinds:{i:{n:'어휘·문법',num:1,f:[ln('name','이름',{big:1}),tx('mean','뜻 · 설명',{h:1,r:3}),tx('exm','예문',H)]}},ex:'① 비음화\n받침 ㄱ·ㄷ·ㅂ이 ㄴ·ㅁ 앞에서 ㅇ·ㄴ·ㅁ으로 바뀌는 것\n예: 국물 → [궁물]'},
  ew:{s:'영어',n:'단어',c:'ew',hint:'적고 Enter. 뜻은 두 개까지.',kinds:{v:{n:'단어',num:1,f:[ln('w','단어'),ln('m','뜻',H)]}},ex:'reluctant   꺼리는, 마지못한\nsustain   지속하다, 떠받치다\naddress   (문제를) 다루다, 연설하다'},
  es:{s:'영어',n:'문장',c:'es',w:['ew','er'],hint:'막힌 문장, 교정, 문법 한 줄.',kinds:{
-   b:{n:'막힌 문장',f:[tx('sent','문장 그대로',{ph:'문장을 적으면 단어를 눌러 표시할 수 있어요'}),{t:'mark'},{t:'gr',k:'gr',l:'무엇을 잘못 봤나',h:1,tip:1},tx('tr','해설을 덮고 내 말로 해석',H),{t:'due'}]},
+   b:{n:'막힌 문장',f:[tx('sent','문장 그대로',{r:3,ph:'문장을 적으면 단어를 눌러 표시할 수 있어요'}),{t:'mark'},{t:'gr',k:'gr',l:'무엇을 잘못 봤나',h:1,tip:1},tx('tr','해설을 덮고 내 말로 해석',{h:1,r:3}),{t:'due'}]},
    c:{n:'교정',f:[CORR]},
    g:{n:'문법',f:[{t:'gr',k:'gr',l:'주제'},tx('sig','신호',{h:1,ph:'문장이 시작되면'}),tx('act','행동',{h:1,ph:'진짜 동사 하나에 밑줄'})],ref:[['16주제 표','eg']]},
    w:{n:'주간 점검',f:[{t:'auto'},ln('lis','듣기 맞은 수 / 17',{w:3}),pk('lv','지문 학년',()=>[['',['고1','고2','고3'].map(x=>[x])]],{w:3,row:1}),pk('next','다음 주에 바꿀 것 하나',()=>[['',[...rows('en2').map((r,i)=>[ENF[i],bare(r[0])]),['그대로','고칠 것이 없을 때']]]],{own:'다른 것'}),...[['a1','아침 통과율'],['a7','7일 통과율'],['grad','졸업 단어 수'],['ul','지문당 밑줄 수'],['tag','태그 수']].map(([k,l])=>ln(k,l,{w:3,when:i=>i[k]})),tx('man','손필기로 센 숫자',{opt:'숫자 직접 적기 (손필기로 셌을 때)'})]}},
    ex:'막힌 문장\nThe number of students (who walk to school) has grown.\n2 긴 주어와 수 일치\n걸어서 학교에 가는 학생의 수가 늘었다'},
- er:{s:'영어',n:'풀이 기록',c:'er',w:['ew'],hint:'밑줄만 긋고 풀고, 채점 뒤 뜻을 열어 다시 풀어요.',head:[ln('src','지문',{w:3,ph:'고1 학력평가 3월'}),ln('mock','모의고사 날 운영 기록',{w:3})],kinds:{
+ er:{s:'영어',n:'풀이 기록',c:'er',w:['ew'],hint:'밑줄만 긋고 풀고, 채점 뒤 뜻을 열어 다시 풀어요.',head:[ln('src','지문',{w:6,ph:'고1 학력평가 3월'}),...MOCK('e',[['mt1','듣기 끝',13],['mt2','1묶음 끝',13],['mt3','마킹 끝',14]])],kinds:{
    q:{n:'문항',f:[ln('loc','문항',{w:2,big:1,ph:'31번'}),pk('ans','답',num5,{w:2,row:1}),ln('ul','지문의 밑줄 수',{w:2,num:1,ph:'9'}),tx('why','근거 한 줄',{ph:'However 뒤 문장'}),{t:'ks',l:'뜻 열고 다시 푼 결과'},pk('re2','뜻 열고 다시 푼 답',num5,{w:2,row:1,when:no1}),{t:'tags',g:T.e,one:1,l:'태그 (가장 먼저 무너진 것 하나)',when:no1},{t:'send',when:no1}],ref:[['뜻 열고 다시 풀기','et2'],['유형별로 먼저 볼 곳','er2']]}},
    ex:'31번 · 답 ② · ✕ · 밑줄 9\n근거: However 뒤 문장\n뜻 열고 다시: ④ ○ → 어 (conceal, reluctant)'}
 };
 for(const[p,s,g,ex,cx]of[['m','수학',T.m,'① [함수의 대칭성]  연 발\nf(x)=f(2−x)가 보이면 x=1 대칭부터 생각\n② [등차수열의 합]  계 개수\n첫째항·끝항 대입 전에 항의 개수부터 세기','① [등비수열] 등비수열의 합\n② [삼각함수] 사인법칙 (유도)'],['s','과학',T.m,'① [중화 반응]  해\n표에서 일부 칸만 주어지면 반응하지 않는 이온 수부터 채우기\n교정 [축 단위] 그래프가 보이면 → 축의 단위에 동그라미','① [변화와 다양성] 중화 반응\n② [시스템과 상호작용] 관성'],['o','사회',T.o,'① [자유권과 사회권]  범\n국가에 ‘~해 달라’고 요구하면 사회권, ‘간섭하지 말라’면 자유권\n② [시장 경제의 한계]  근\n교정 [단정 표현] 선지에 “항상”, “~만”이 보이면 → 동그라미 치고 범위와 맞대 보기','① [인권보장과 헌법] 사회권\n② [문화와 다양성] 문화 상대주의']]){
- NB[p+'r']={s,n:'오답 기록',c:p+'r',w:[p+'i'],r:p+'i',hint:'✕와 △만 적어요. 틀린 까닭은 아이디어 노트에.',head:[ln('n','오늘 푼 문제',{w:2,num:1,ph:'18'}),ln('x','✕ 개수',{w:2,num:1}),ln('t','△ 개수',{w:2,num:1}),{t:'rd'},ln('mock','모의고사 점수 · 못 푼 수',{w:2}),ln('s1','느림 첫 행동',{w:1,num:1}),ln('s2','느림 실행',{w:1,num:1})],kinds:{q:{n:'문제',num:1,f:[ln('loc','문제 (교재 · 쪽 · 번호)',{w:3,big:1,ph:'42쪽 7번'}),{t:'sy'},{t:'lv'},ln('min','걸린 분',{w:2,num:1,opt:'걸린 분'}),{t:'res'}]}},ex:{m:'① 42쪽 7번 · ✕ · 힌트 1\n② 51쪽 3번 · △',s:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △',o:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △'}[p]};
+ NB[p+'r']={s,n:'오답 기록',c:p+'r',w:[p+'i'],r:p+'i',hint:'✕와 △만 적어요. 틀린 까닭은 아이디어 노트에.',head:[ln('n','오늘 푼 문제',{w:2,num:1,ph:'18'}),ln('x','✕ 개수',{w:2,num:1}),ln('t','△ 개수',{w:2,num:1}),{t:'rd'},ln('s1','느림 첫 행동',{w:2,num:1}),ln('s2','느림 실행',{w:2,num:1}),...MOCK(p,[['mt1','1회독 끝',p=='m'?11:15],['mt2','마킹 끝',p=='m'?12:16]])],kinds:{q:{n:'문제',num:1,f:[ln('loc','문제 (교재 · 쪽 · 번호)',{w:3,big:1,ph:'42쪽 7번'}),{t:'sy'},{t:'lv'},ln('min','걸린 분',{w:2,num:1,opt:'걸린 분'}),{t:'res'}]}},ex:{m:'① 42쪽 7번 · ✕ · 힌트 1\n② 51쪽 3번 · △',s:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △',o:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △'}[p]};
  NB[p+'i']={s,n:'아이디어',c:p+'i',g,w:[p+'r'],src:p+'r',hint:'다시 푼 뒤에 펴요. 오답 기록과 같은 번호예요.',kinds:IDEA(g,p=='o'),ex};
  NB[p+'c']={s,n:'개념 나열',c:p+'c',hint:'이름만 적어요. 내용은 손필기 노트에.',kinds:CON({m:'등비수열의 합',s:'중화 반응',o:'사회권'}[p]),ex:cx};
 }
@@ -540,23 +558,29 @@ function pickOf(it,f){const S=x=>String(x||'').trim();
   if(f.t=='tags'){const k=f.k||'tags';return{ttl:f.l||'태그',nt:f.one?'가장 먼저 무너진 것 하나':'근본 원인부터 눌러요',cur:it[k]||[],set:(o,v)=>o[k]=v,max:f.one?1:9,G:tagG(0,f.g),tg:1,ref:TREF[nb]}}
   if(f.t=='trap')return{ttl:f.opt,cur:it.tp||[],set:(o,v)=>o.tp=v,max:9,G:trapG()};
   if(f.t=='pk'){const v=S(it.pack);return{ttl:'포장',nt:'막힌 곳 기준으로 두 개까지',cur:v=='?'?['?']:packOf(v).length?packOf(v):v?[v]:[],set:(o,v)=>o.pack=v.includes('?')?'?':v.map(z=>`〈${z}〉`).join(''),max:2,own:'기타: 한 단어',pre:x=>/^기타/.test(x)?x:'기타: '+x,G:[['',packs().map(([n,s])=>[n,s])],['',[['?','어느 포장인지 모르겠어요']]]]}}
-  const v=S(it[f.k]);return{ttl:f.l||f.ph,cur:!v?[]:!f.m?[v]:f.tg?[...v].filter(t=>TN[t]):v.split(f.sep.trim()).map(S).filter(Boolean),set:(o,v)=>o[f.k]=v.join(f.sep||''),max:f.m||1,own:f.own,no:f.no,row:f.row,tg:f.tg,G:f.G(it,f)}}
+  const v=S(it[f.k]);return{ttl:f.l||f.ph,cur:!v?[]:!f.m?[v]:f.tg?[...v].filter(t=>TN[t]):v.split(f.sep.trim()).map(S).filter(Boolean),set:(o,v)=>o[f.k]=(f.nums?[...v].sort((a,b)=>a-b):v).join(f.sep||''),max:f.m||1,nums:f.nums,tm:f.tm,own:f.own,no:f.no,row:f.row,tg:f.tg,G:f.G(it,f)}}
 function pkb(it,f){const P=pickOf(it,f),L=f.t=='tags'?tagG(0,f.g):[],nm=v=>P.tg?`<i class="tc">${v}</i>`+(P.cur.length<3&&f.t=='tags'?`<b>${esc(TN[v])}</b>`:''):`<b>${esc(v)}</b>`,i=(it.kind?(NB[nb].kinds[it.kind]||Object.values(NB[nb].kinds)[0]).f:NB[nb].head).indexOf(f);
-  return`<button type="button" class="pkb" data-pick="${i}" aria-haspopup="dialog" aria-label="${esc(P.ttl||'')} ${esc(P.cur.join(' ')||'고르기')}">${P.cur.length?`<span>${P.cur.map(nm).join(P.row&&P.cur.length>1?' → ':'')}</span>`:`<em>${esc(f.pp||f.ph||'고르기')}</em>`}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>`}
+  return`<button type="button" class="pkb" data-pick="${i}" aria-haspopup="dialog" aria-label="${esc(P.ttl||'')} ${esc(P.cur.join(' ')||'고르기')}">${P.cur.length?`<span>${P.cur.map(nm).join(P.row&&P.cur.length>1?' → ':P.tg||P.nums?'':'<i>·</i>')}</span>`:`<em>${esc(f.pp||f.ph||'고르기')}</em>`}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>`}
 let ps=null;
 const psGet=()=>{const h=!ps.id,it=h?doc(ps.c,ps.d):doc(ps.c,ps.d).items.find(i=>i.id==ps.id);return it&&[it,h?NB[nb].head[ps.i]:(NB[nb].kinds[it.kind]||Object.values(NB[nb].kinds)[0]).f[ps.i]]};
 function openPick(id,i){ps={id,i:+i,c:coll(),d:date};document.activeElement?.blur?.();drawPick();$('#pickModal').hidden=false;$('#pickModal .modal').scrollTop=0}
-function drawPick(){const g=psGet();if(!g||!g[1])return $('#pickModal').hidden=true;const P=pickOf(...g),all=P.G.flatMap(x=>x[1].map(o=>o[0])),mine=P.cur.filter(v=>!all.includes(v)),many=P.max>1;ps.P=P;ps.V=[];
+/* 시각판: 시, 분의 십의 자리, 일의 자리를 누른다 */
+function drawTime(p,f){const v=/^(\d+):(\d)(\d)$/.exec(p[f.k]||''),first=NB[nb].head.find(x=>x.tm&&p[x.k]),d=first?parseInt(p[first.k])-first.tm:0,t=ps.tm??=v?v.slice(1).map(Number):[Math.min(23,Math.max(7,f.tm+d)),null,null];
+  const g=(i,l,a,z)=>`<h3>${l}</h3><div class="pg nums">${Array.from({length:z-a+1},(_,n)=>`<button type="button" class="po" data-tm="${i},${a+n}" aria-pressed="${t[i]===a+n}" aria-label="${l} ${a+n}"><span><b>${a+n}</b></span></button>`).join('')}</div>`;
+  $('#pickT').textContent=f.l;$('#pickB').innerHTML=`<p class="tmv">${t[0]}:${t[1]??'_'}${t[2]??'_'}</p>`+g(0,'시',7,23)+g(1,'분, 십의 자리',0,5)+g(2,'분, 일의 자리',0,9)+(p[f.k]?'<div class="pf"><button type="button" class="pill" data-tm="x">지우기</button></div>':'')}
+function putTime(x){const[p0,f]=psGet(),o=have(ps.c,ps.d);if(x=='x'){o[f.k]='';ps.tm=null}else{const[i,n]=x.split(',').map(Number);ps.tm[i]=n;if(ps.tm.includes(null))return drawTime(o,f);o[f.k]=`${ps.tm[0]}:${ps.tm[1]}${ps.tm[2]}`;if(i<2){touch(ps.c,ps.d);heads();return drawTime(o,f)}}
+  touch(ps.c,ps.d);heads();$('#pickModal').hidden=true}
+function drawPick(){const g=psGet();if(!g||!g[1])return $('#pickModal').hidden=true;if(g[1].tm)return drawTime(...g);const P=pickOf(...g),all=P.G.flatMap(x=>x[1].map(o=>o[0])),mine=P.cur.filter(v=>!all.includes(v)),many=P.max>1;ps.P=P;ps.V=[];
   const opt=([v,d,n])=>{const k=ps.V.push(v)-1,at=P.cur.indexOf(v);return`<button type="button" class="po" data-pv="${k}" data-v="${esc(v)}" aria-pressed="${at>=0}">${P.tg&&v.length==1?`<i class="tc">${v}</i>`:''}<span><b>${esc(P.tg&&v.length==1?n||v:v)}</b>${n&&!(P.tg&&v.length==1)?`<small>${esc(n)}</small>`:''}${d?`<small>${rich(d)}</small>`:''}</span><u>${at<0?'':many&&P.cur.length>1?at+1:'✓'}</u></button>`};
   $('#pickT').textContent=(P.ttl||'').replace(/ \(.*/,'');
-  $('#pickB').innerHTML=(P.nt?`<p>${P.nt}${P.ref?' '+bt(P.ref,'기준'):''}</p>`:'')+(mine.length?`<div class="pg ${P.row?'row5':''}">${mine.map(v=>opt([v])).join('')}</div>`:'')+(all.length?P.G.map(([t,L])=>`${t?`<h3>${esc(t)}</h3>`:''}<div class="pg ${P.row?'row5':L.every(o=>!o[1]&&!o[2])?'two':''}">${L.map(opt).join('')}</div>`).join(''):`<p>${P.no||'아직 고를 것이 없어요.'}</p>`)+(P.own?`<div class="own"><input id="pickI" placeholder="직접 적기 (${esc(P.own)})" autocomplete="off" enterkeyhint="done" aria-label="직접 적기"><button type="button" class="pill" data-pown>넣기</button></div>`:'')+(many?'<div class="pf"><button type="button" class="go" data-close>완료</button></div>':'')}
+  $('#pickB').innerHTML=(P.nt?`<p>${P.nt}${P.ref?' '+bt(P.ref,'기준'):''}</p>`:'')+(mine.length?`<div class="pg ${P.row?'row5':P.nums?'nums':''}">${mine.map(v=>opt([v])).join('')}</div>`:'')+(all.length?P.G.map(([t,L])=>`${t?`<h3>${esc(t)}</h3>`:''}<div class="pg ${P.row?'row5':P.nums?'nums':L.every(o=>!o[1]&&!o[2])?'two':''}">${L.map(opt).join('')}</div>`).join(''):`<p>${P.no||'아직 고를 것이 없어요.'}</p>`)+(P.own?`<div class="own"><input id="pickI" placeholder="직접 적기 (${esc(P.own)})" autocomplete="off" enterkeyhint="done" aria-label="직접 적기"><button type="button" class="pill" data-pown>넣기</button></div>`:'')+(many?'<div class="pf"><button type="button" class="go" data-close>완료</button></div>':'')}
 function putPick(v){const P=ps.P,many=P.max>1,on=P.cur.includes(v);let n=on?P.cur.filter(x=>x!=v):many?[...P.cur.filter(x=>v!='?'&&x!='?'),v]:[v];if(P.row&&many&&!on&&n.length>P.max)n=n.slice(-P.max);
   if(n.length>P.max)return toast(`${P.max}개까지 골라요.`);
   const o=ps.id?psGet()[0]:have(ps.c,ps.d);P.set(o,n);touch(ps.c,ps.d);
   if(ps.id){const sec=$(`[data-id="${ps.id}"]`);if(sec)redraw(sec,o)}else heads();
   if(many)drawPick();else $('#pickModal').hidden=true}
 const area=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
-const inp=(it,f,k=f.k)=>f.t=='area'?`<textarea rows="1" data-k="${k}" id="${it.id}-${k}" placeholder="${esc(f.ph||'')}">${esc(it[k])}</textarea>`:`<input data-k="${k}" id="${it.id}-${k}" value="${esc(it[k])}" placeholder="${esc(f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''} ${f.enter?'data-enter enterkeyhint="next"':''} ${f.l?'':`aria-label="${esc(f.ph)}"`}>`;
+const inp=(it,f,k=f.k)=>f.t=='area'?`<textarea rows="${f.r||2}" data-k="${k}" id="${it.id}-${k}" placeholder="${esc(f.ph||'')}">${esc(it[k])}</textarea>`:`<input data-k="${k}" id="${it.id}-${k}" value="${esc(it[k])}" placeholder="${esc(f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''} ${f.enter?'data-enter enterkeyhint="next"':''} ${f.l?'':`aria-label="${esc(f.ph)}"`}>`;
 const fld=(it,f,w)=>`<label class="f ${w||f.w?'w'+(w||f.w):''} ${f.h?'h':''} ${f.big?'big':''}">${f.l?`<span>${esc(f.l)}</span>`:''}${inp(it,f)}</label>`;
 const words=s=>String(s||'').trim().split(/\s+/).filter(Boolean);
 let mk='u',st=null;
@@ -649,13 +673,18 @@ function add(kind,extra={},at){
 /* ---------- 날짜 머리 칸, 위쪽 상자 ---------- */
 const pc=v=>v==null?'–':Math.round(v*100)+'%';
 const RD={mr:9,sr:10,or:11};
-const rd=(c,d)=>D[c]?.[d]?.rd||plus(d,wd(d)=='토'&&D[c]?.[d]?.mock?RD[c]:7);
+const rd=(c,d)=>D[c]?.[d]?.rd||plus(d,wd(d)=='토'&&mkOn(c,D[c]?.[d])?RD[c]:7);
 const auto=(c,d)=>{const n=(D[c]?.[d]?.items||[]).filter(i=>!i.from),q=v=>n.filter(i=>i.s?.[0]==v).length;return{x:q('✕')+(D[c[0]+'i']?.[d]?.gae||0),t:q('△')}};
 const hintTag=()=>{const n=nb=='kr'&&flat('kd').filter(i=>i.kind=='w'&&i.next&&i.d<=date).at(-1)?.next;return n?'지난 점검: '+n:'고르기'};
+let mkS={};
+const rdT=()=>{const d=rd(coll(),date);return`${+d.slice(5,7)}월 ${+d.slice(8)}일 ${wd(d)}`};
 function heads(){
   const H0=NB[nb].head,h=$('#head');h.hidden=!H0;if(!H0){h.innerHTML='';return}
   const o=doc(),a=NB[nb].r?auto(coll(),date):{};
-  h.innerHTML=H0.map(f=>f.t=='pick'?`<div class="f w${f.w}"><span>${f.l}</span>${pkb(o,Object.assign(f,{pp:hintTag()}))}</div>`:f.t=='rd'?`<div class="f w2"><span>다시 풀 날</span><button type="button" class="dbtn" data-rdcal aria-haspopup="true">${+rd(coll(),date).slice(5,7)}월 ${+rd(coll(),date).slice(8)}일 ${wd(rd(coll(),date))}</button></div>`:`<label class="f w${f.w}" ><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" placeholder="${f.k in a?a[f.k]:esc(f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''}></label>`).join('')+(NB[nb].r?'<p>✕·△를 비워 두면 저절로 세요.</p>':'');
+  const one=f=>f.old&&!o[f.k]||f.when&&!f.when(o)?'':f.t=='pick'?`<div class="f w${f.w||6}"><span>${f.l}${f.nums&&f.m&&o[f.k]?` (${splitN(o[f.k]).length}개)`:''}</span>${pkb(o,f.mk?f:Object.assign(f,{pp:hintTag()}))}</div>`:f.t=='rd'?`<div class="f w2"><span>다시 풀 날</span><button type="button" class="dbtn" data-rdcal aria-haspopup="true">${rdT()}</button></div>`:f.t=='area'?`<label class="f"><span>${f.l}</span><textarea rows="${f.r||2}" data-h="${f.k}" placeholder="${esc(f.ph||'')}">${esc(o[f.k])}</textarea></label>`:`<label class="f w${f.w}"><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" placeholder="${f.k in a?a[f.k]:esc(f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''}></label>`;
+  const M=H0.filter(f=>f.mk),key=coll()+date,open=mkS.key==key?mkS.v:mkOn(coll(),o)||wd(date)=='토';
+  h.innerHTML=H0.filter(f=>!f.mk).map(one).join('')+(NB[nb].r?'<p>✕·△를 비워 두면 저절로 세요.</p>':'')+(M.length?`<div class="f mkb"><button type="button" class="mkt" data-mkt aria-expanded="${open}"><b>모의고사 날 운영 기록</b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>${open?`<div class="fs"><p>시각과 넘긴 문항은 채점 전에, ○ 수는 채점 뒤에.</p>${M.map(one).join('')}</div>`:''}</div>`:'');
+  $$('#head textarea').forEach(area);
 }
 function tops(){
   const N=NB[nb],h=$('#top');let o='';
@@ -850,9 +879,9 @@ async function loadAll(){const cs=COLS;
 async function exportAll(from='',to='9'){
   if(!await loadAll())return;
   let o=`# 타자 노트 ${from?md(from)+' ~ '+md(to):now()}\n`;
-  for(const[k,N]of Object.entries(NB)){if(k=='kl')continue;const ds=Object.keys(D[N.c]||{}).sort().filter(d=>d>=from&&d<=to&&D[N.c][d].items?.length);if(!ds.length)continue;o+=`\n# ${N.s} ${N.n}\n`;
-    for(const d of ds){let n=0;o+=`\n## ${d} ${wd(d)}\n`;if(N.head){const p=D[N.c][d],h=N.head.filter(f=>f.k&&p[f.k]).map(f=>`${f.l} ${p[f.k]}`);if(N.r)h.push('다시 풀 날 '+rd(N.c,d));if(h.length)o+=h.join(' · ')+'\n'}
-      if(k=='ew'){o+='\n| 단어 | 뜻 | 끝 | 1 | 7 | 28 |\n|---|---|---|---|---|---|\n'+D.ew[d].items.map(x=>`| ${[x.w,x.m,...[0,1,2,3].map(i=>x.c?.[i])].map(v=>String(v||'').replace(/\|/g,'/')).join(' | ')} |\n`).join('');continue}for(const it of D[N.c][d].items){const K=N.kinds[it.kind]||{f:[]};o+=`\n- ${K.num?circ(++n)+' ':''}${K.n||''}${it.n?` (${it.n})`:''}${it.star?' ★':''}${it.re?' 재위반':''}\n`;
+  for(const[k,N]of Object.entries(NB)){if(k=='kl')continue;const ds=Object.keys(D[N.c]||{}).sort().filter(d=>d>=from&&d<=to&&(D[N.c][d].items?.length||N.head?.some(f=>f.k&&D[N.c][d][f.k])));if(!ds.length)continue;o+=`\n# ${N.s} ${N.n}\n`;
+    for(const d of ds){let n=0;o+=`\n## ${d} ${wd(d)}\n`;if(N.head){const p=D[N.c][d],v=m=>N.head.filter(f=>f.k&&p[f.k]&&!!f.mk==m).map(f=>`${f.l} ${String(p[f.k]).replace(/\s*\n\s*/g,' / ')}`),h=v(false),k2=v(true);if(N.r)h.push('다시 풀 날 '+rd(N.c,d));if(h.length)o+=h.join(' · ')+'\n';if(k2.length)o+='운영 기록: '+k2.join(' · ')+'\n'}
+      if(k=='ew'){o+='\n| 단어 | 뜻 | 끝 | 1 | 7 | 28 |\n|---|---|---|---|---|---|\n'+D.ew[d].items.map(x=>`| ${[x.w,x.m,...[0,1,2,3].map(i=>x.c?.[i])].map(v=>String(v||'').replace(/\|/g,'/')).join(' | ')} |\n`).join('');continue}for(const it of D[N.c][d].items||[]){const K=N.kinds[it.kind]||{f:[]};o+=`\n- ${K.num?circ(++n)+' ':''}${K.n||''}${it.n?` (${it.n})`:''}${it.star?' ★':''}${it.re?' 재위반':''}\n`;
       if(it.s?.length)o+=`  - 기호: ${N.r?sd(it.s):it.s.join('')}${it.lv?' · '+it.lv:''}${it.end||it.r?' · 다시 풀기 '+(it.end||it.r):''}\n`;if(it.wd)o+=`  - 막은 단어: ${it.wd}\n`;
       for(const f of K.f){if(f.t=='tags'){const v=it[f.k||'tags'];if(v?.length)o+=`  - ${f.k?'새 태그':'태그'}: ${v.join(' ')}\n`}else if(f.t=='corr'){if(it.name||it.sig)o+=`  - 교정: [${it.name||''}] ${it.sig||''} → ${it.act||''}\n`}else if(f.t=='trap'){if(it.tp?.length)o+=`  - 함정: ${it.tp.join(', ')}\n`}else if(f.t=='lab'){if(it.label)o+=`  - 원리 이름표: [${it.label}]\n`}else if(f.t=='gk'){if(it.gk)o+=`  - 개 나누기: ${it.gk}\n`}else if(f.t=='pk'){if(it.pack)o+=`  - 포장: ${it.pack}\n`}else if(f.t=='gr'){if(it.gr)o+=`  - ${f.l}: ${it.gr} ${GR[it.gr-1]}\n`}else if(f.t=='mark'){const w=words(it.sent),u=it.u||[],b=it.br||[];if(u.length||b.length)o+='  - 표시: '+w.map((x,i)=>'('.repeat(b.filter(r=>r[0]==i).length)+(u.includes(i)?`__${x}__`:x)+')'.repeat(b.filter(r=>r[1]==i).length)).join(' ')+'\n'}else if(f.k&&it[f.k])o+=`  - ${f.l||f.ph&&{unit:'단원',name:'이름'}[f.k]||f.k}: ${String(it[f.k]).replace(/\n/g,'\n    ')}\n`}}}}
   const none=o.split('\n').length<4;if(from&&!none)o=o.replace('\n','\n'+statText(from,to)+'\n');
@@ -873,7 +902,7 @@ async function backup(){
 }
 /* 불러온 파일은 모양을 확인하고, 기호와 번호 칸에서 화면을 깨뜨릴 글자를 뺀다 */
 function clean(v,free){if(typeof v=='string')return free?v:v.replace(/[<>"'&`]/g,'');if(Array.isArray(v))return v.map(x=>clean(x,free));if(v&&typeof v=='object')return Object.fromEntries(Object.entries(v).filter(([k])=>/^[\w-]+$/.test(k)&&k!='__proto__').map(([k,x])=>[k,clean(x,FREE.has(k))]));return v}
-const FREE=new Set(['label','gye','idea','loc','pack','name','sig','act','note','ans','why','path','area','names','r1','r2','mock','trap','next','plus','memo','mean','exm','sent','tr','a1','a7','grad','ul','lis','tag','man','unit','src','hw','re2','wd','sent2','w','m','min','tp','sil','gk','cg','ch','foc']);
+const FREE=new Set(['mscore','mleft','mt1','mt2','mt3','mskip','mback','mok','mfix','merr','md0','md1','md2','md3','me0','me2','me4','mshk','mshn','mnote','label','gye','idea','loc','pack','name','sig','act','note','ans','why','path','area','names','r1','r2','mock','trap','next','plus','memo','mean','exm','sent','tr','a1','a7','grad','ul','lis','tag','man','unit','src','hw','re2','wd','sent2','w','m','min','tp','sil','gk','cg','ch','foc']);
 let inc=null;
 async function readBackup(f){
   try{const j=JSON.parse(await f.text());if(j.app!='타자노트'||!j.docs)throw 0;inc={};let n=0;
@@ -939,6 +968,7 @@ document.addEventListener('click',e=>{
   if(x.at){at=x.at;return render()}
   if(x.mt){pick[NB[nb].s]=+x.mt;return render()}
   if(x.close!==undefined){b.closest('.modal-backdrop').hidden=true;return}
+  if(x.tm)return putTime(x.tm);
   if(x.pv)return putPick(ps.V[x.pv]);
   if(x.pown!==undefined)return own();
   if(x.pick)return openPick(sec?.dataset.id||'',x.pick);
@@ -970,7 +1000,7 @@ const own=()=>{const P=ps.P,v=$('#pickI').value.replace(/[,·→〈〉]/g,' ').r
 function redraw(sec,it){const t=document.createElement('div'),n=nums()[it.id]||0;t.innerHTML=nb=='ew'?wrow(it,n):card(it,n);const y=t.firstChild;sec.replaceWith(y);y.querySelectorAll('textarea').forEach(area)}
 document.addEventListener('input',e=>{
   const f=e.target;if(f.id=='q')return search();if(f.id=='rq')return gdraw();
-  if(f.dataset.h){have(coll(),date)[f.dataset.h]=f.value;return touch()}
+  if(f.dataset.h){have(coll(),date)[f.dataset.h]=f.value;if(f.tagName=='TEXTAREA')area(f);return touch()}
   const sec=f.closest('.it');if(!sec||!f.dataset.k)return;const it=find(sec.dataset.id);if(!it)return;
   const empty=!doc().items.some(i=>i!=it);it[f.dataset.k]=f.value;if(f.tagName=='TEXTAREA')area(f);
   if(f.dataset.k=='sent'){const w=words(f.value).length;it.u=(it.u||[]).filter(i=>i<w);it.br=(it.br||[]).filter(r=>r[1]<w);sec.querySelector('[data-mark]').innerHTML=cover?`<div class="sent">${esc(it.sent)}</div>`:sentence(it)}
@@ -979,7 +1009,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('mousedown',e=>{if(e.target.closest?.('.sgb'))e.preventDefault()});
 document.addEventListener('focusin',e=>{const f=e.target,k=f.dataset?.k,sec=/^(label|name)$/.test(k)&&f.closest('.it'),it=sec&&find(sec.dataset.id);if(it)live(sec,it,k)});
 document.addEventListener('change',e=>{const g=e.target,gs=g.closest?.('.it'),gi=gs&&find(gs.dataset.id);if(gi&&g.dataset.k=='gr')return redraw(gs,gi);
-  if(e.target.id=='fileIn'){const f=e.target.files[0];return f&&readBackup(f)}const h=e.target.dataset?.h;if(h=='mock')list()});
+  if(e.target.id=='fileIn'){const f=e.target.files[0];return f&&readBackup(f)}if(e.target.dataset?.h){const b=$('#head [data-rdcal]');if(b)b.textContent=rdT()}});
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-mkt]'))return;mkS={key:coll()+date,v:!$('#head .mkb .fs')};heads()});
 document.addEventListener('keydown',e=>{
   if(e.target.id=='pickI'){if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();own()}if(e.key!='Escape')return}
   if(e.key=='Escape'){$('#pop').hidden=true;$$('.modal-backdrop').forEach(m=>m.hidden=true)}
@@ -995,9 +1026,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('toggle',e=>{if(e.target.dataset?.dt){const d=e.target.querySelector('div');if(!d.innerHTML){const k=e.target.dataset.dt,B=SEC[k].b,c=CORE[k]||[];d.innerHTML=blocks(c[0]=='!'||c.some(Array.isArray)||slim(k,B)!==B?B:B.filter(b=>!Array.isArray(b)))};return}if(e.target.tagName=='DETAILS'&&e.target.isConnected)ls.set('map',e.target.open||null)},true);
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(NB[k]&&k!=nb)setNb(k)});
-addEventListener('resize',()=>$$('#list textarea').forEach(area));
+addEventListener('resize',()=>$$('#list textarea,#head textarea').forEach(area));
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(date!=now()&&!items().length&&!look)week()});
-document.fonts?.ready.then(()=>$$('#list textarea').forEach(area));
+document.fonts?.ready.then(()=>$$('#list textarea,#head textarea').forEach(area));
 
 /* ---------- 시작 ---------- */
 {const t=ls.get('theme');if(t)document.documentElement.dataset.theme=t}
