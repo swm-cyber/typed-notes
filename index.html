@@ -185,7 +185,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 @media (max-width:600px){.sth .steps{width:100%}.sth .rg{margin:auto}.mt button,.mt .hd{grid-template-columns:minmax(0,1fr) 66px 66px}.step{padding:0 10px}}
 .bar button[aria-disabled=true]{background:var(--tile);color:var(--mut);opacity:.6}.bts{display:flex;gap:8px;margin-top:10px}.bts .pill{flex:1;background:var(--popt)}.bts .pill[aria-pressed=true]{background:var(--band);color:var(--on)}#bookB h3{margin:22px 0 0}#bookB h3:first-child{margin-top:4px}#books .pill small{color:inherit;opacity:.75}
 .foc>span small{font-weight:500;margin-left:4px}.foc .fr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.foc .fr button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:74px;padding:11px 14px;border-radius:14px;background:var(--tile);text-align:left}.foc .fr small{font-size:14px;color:var(--mut);font-weight:500}.foc .fr span{display:flex;align-items:center;gap:7px;font-size:16px;margin:0;color:var(--ink)}.foc .fr em{font-style:normal;color:var(--mut);font-size:16px}.it .foc .fr button{background:var(--dot)}.mkc{margin-top:16px}.mkc>span{display:block;font-size:13px;font-weight:500;color:var(--mut);margin:0 0 8px 2px}.it .mkc .pill{background:var(--dot)}.po .wy{color:var(--acc)}.foc p{margin:9px 2px 0;font-size:14px;color:var(--mut);line-height:1.6}
-#todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}#todo[hidden]{display:none}#todo>span{font-size:14px;font-weight:600;color:var(--mut);margin-right:2px}#todo button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:13px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600;white-space:nowrap}#todo i{width:9px;height:9px;border-radius:50%}#todo b{font-weight:700;font-size:16px}
+#todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}#todo[hidden]{display:none}#todo>span{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin-right:2px}#todo button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:13px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;font-weight:600;white-space:nowrap}#todo i{width:9px;height:9px;border-radius:50%}#todo b{font-weight:700;font-size:16px}
 @media (max-width:600px){#head .w1{grid-column:span 3}.cols{gap:2px}.cols button{font-size:11.5px}.cols span,.cols em{white-space:nowrap}.bar{gap:6px}.bar button:not(.primary){padding:0 2px;font-size:13px;flex:1 1 0}}
 .tc{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--tint);color:var(--acc);font-weight:700;font-size:14px;line-height:1;vertical-align:1px;padding:0 3px}
 .ti{flex-basis:100%;display:grid;gap:5px;font-size:15px;line-height:1.5;color:var(--mut);padding:4px 2px 0}.ti p{color:var(--mut)}.ti b{color:var(--ink);font-weight:600}
@@ -254,7 +254,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
       <nav id="subs" aria-label="과목"></nav>
       <div class="steps"><button type="button" class="step" id="st1" aria-pressed="true">쓰기</button><button type="button" class="step" id="look" aria-pressed="false">모아 보기</button><button type="button" class="step" id="st3" aria-pressed="false">통계</button><button type="button" class="step" id="st4" aria-pressed="false">기준</button></div>
     </div>
-    <div id="todo" role="group" aria-label="오늘 할 것" hidden></div>
+    <div id="todo" role="group" aria-label="DAILY, 오늘 할 것" hidden></div>
     <nav id="nbs2" aria-label="노트 고르기"></nav>
     <p class="notice" id="nojs"><b>여기서는 노트가 안 켜져요.</b> 파일 앱 미리보기 말고, 브라우저나 홈 화면 앱에서 열어 주세요.</p>
     <p class="notice" id="warn" hidden>이 브라우저에는 저장할 수 없어요. 창을 닫으면 적은 것이 사라져요. 사생활 보호 모드라면 일반 창에서 열어 주세요.</p>
@@ -688,7 +688,7 @@ const TODO=['mr','sr','or','ew','es'];
 function todo(){const t=now(),L=[];for(const c of['mr','sr','or']){const n=redoL(c).length;if(n)L.push([c,'다시 풀기',n])}
   const W=(l,n)=>n&&L.push(['ew','단어 '+l,n]);if(ready.ew){plan().forEach(x=>W(x.i==1&&x.l!='어제'?md(x.d):x.l,x.n));W('하루 끝',wleft(t,0).length)}
   const e=flat('es').filter(i=>i.kind=='b'&&S(i.sent)&&!i.done&&due(i.d)<=t).length;if(e)L.push(['es','문장 다시 해석',e]);
-  const h=$('#todo');h.hidden=!L.length||!!chk;h.innerHTML=L.length?`<span>오늘 할 것</span>${L.map(([k,l,n])=>`<button type="button" data-todo="${k}"><i style="background:${COL[NB[k].s][0]}"></i>${NB[k].s} ${l}<b>${n}</b></button>`).join('')}`:''}
+  const h=$('#todo');h.hidden=!L.length||!!chk;h.innerHTML=L.length?`<span>DAILY</span>${L.map(([k,l,n])=>`<button type="button" data-todo="${k}"><i style="background:${COL[NB[k].s][0]}"></i>${NB[k].s} ${l}<b>${n}</b></button>`).join('')}`:''}
 function side(){
   todo();
   const s=NB[nb].s,L=Object.entries(NB).filter(([,v])=>v.s==s),cur=k=>k==nb?'aria-current="page"':'';
