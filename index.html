@@ -362,7 +362,7 @@ const seq=(a,z)=>[['',Array.from({length:z-a+1},(_,i)=>[String(a+i)])]],splitN=v
 const MOCK=(s,T)=>{const N={k:45,e:45,m:30}[s]||25,R=/[mso]/.test(s),many={m:N,sep:', ',nums:1},num=(k,l,o)=>pk(k,l,()=>seq(1,N),{...many,...o}),from=(k,l,src,no,o)=>pk(k,l,p=>[['',splitN(p[src]).map(x=>[x])]],{...many,no,...o}),er=i=>({when:p=>p['md'+i]||p['me'+i]||splitN(p.merr).includes(MERR[i][0])});
   const by=v=>p=>[...new Set((p.items||[]).filter(i=>i.s?.[0]==v&&!i.from&&(bn(i)?D.map.books[i.bk].ty=='m':!i.pg)&&+i.no>0&&+i.no<=N).map(i=>+i.no))].sort((a,b)=>a-b).join(', ');
   return[...(R?[ln('mscore','점수',{w:3,num:1}),pk('mleft','못 푼 문항 수',()=>seq(0,N),{w:3,nums:1})]:[]),
-  ...T.map(([k,l],i)=>pk('tk'+(i+1),l+' (분)',()=>seq(1,60),{w:T.length>2?2:3,nums:1,own:'60분이 넘으면',old:R&&s=='m'})),
+  ...T.map(([k,l],i)=>pk('tk'+(i+1),l+' (분)',()=>seq(1,60),{w:T.length>2?2:3,nums:1,own:'60분이 넘으면',old:R})),
   num('mq','헷갈린 문제',{auto:by('△')}),num('mg','찍은 문제'),num('mw','틀린 문제',{auto:by('✕')}),
   ...[...T.map(([k,l,h])=>pk(k,l+' 끝난 시각',()=>[],{w:T.length>2?2:3,tm:h,old:1})),
   num('mskip','넘긴 문항'),from('mback','돌아와 푼 것','mskip','먼저 넘긴 문항을 골라요.',{w:2}),from('mok','그중 ○','mback','먼저 돌아와 푼 것을 골라요.',{w:2}),pk('mfix','검토로 잡은 실수',()=>seq(0,9),{w:2,nums:1}),
@@ -739,7 +739,8 @@ function heads(){
   const H0=NB[nb].head,h=$('#head');h.hidden=!H0;if(!H0){h.innerHTML='';return}
   const o=doc();
   const one=f=>f.old&&!o[f.k]||f.when&&!f.when(o)?'':f.t=='cnt'?cntBox():f.t=='foc'?focBox(sun(date)):f.t=='pick'?`<div class="f w${f.w||6}"><span>${f.l}${f.nums&&f.m&&hv(f,o)?` (${splitN(hv(f,o)).length}개${f.auto&&!S(o[f.k])?', 기록에서 저절로':''})`:''}</span>${pkb(o,f)}</div>`:f.t=='rd'?`<div class="f w3"><span>다시 풀 날</span><button type="button" class="dbtn" data-rdcal aria-haspopup="true">${rdT()}</button></div>`:f.t=='area'?`<label class="f"><span>${f.l}</span><textarea rows="${f.r||2}" data-h="${f.k}">${esc(o[f.k])}</textarea></label>`:`<label class="f w${f.w}"><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" autocomplete="off" ${f.num?'inputmode="numeric"':''}></label>`;
-  const M=H0.filter(f=>f.mk),key=coll()+date,open=mkS.key==key?mkS.v:mkOn(coll(),o)||wd(date)=='토',more=mkX.key==key?mkX.v:M.some(f=>f.x&&o[f.k]);
+  /* 교재를 골라 두면 모의고사 운영 기록은 숨긴다. 적은 값은 그대로 남는다 */
+  const M=books().some(b=>b.id==curBook()&&!b.m)?[]:H0.filter(f=>f.mk),key=coll()+date,open=mkS.key==key?mkS.v:mkOn(coll(),o)||wd(date)=='토',more=mkX.key==key?mkX.v:M.some(f=>f.x&&o[f.k]);
   h.innerHTML=H0.filter(f=>!f.mk).map(one).join('')+(M.length?`<div class="f mkb"><button type="button" class="mkt" data-mkt aria-expanded="${open}"><b>모의고사 날 운영 기록</b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>${open?`<div class="fs">${M.filter(f=>!f.x).map(one).join('')}<button type="button" class="mkt mkx f" data-mkx aria-expanded="${more}"><b>자세히</b><small>넘긴 문항 · 운영 실수 · 흔들린 순간</small><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>${more?M.filter(f=>f.x).map(one).join(''):''}</div>`:''}</div>`:'');
   $$('#head textarea').forEach(area);
 }
@@ -1107,7 +1108,7 @@ document.addEventListener('click',e=>{
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
-  if(x.bk){const s=NB[nb].s;cb[s]=x.bk;ls.set('cb',cb);return bookBar()}
+  if(x.bk){const s=NB[nb].s;cb[s]=x.bk;ls.set('cb',cb);heads();return bookBar()}
   if(x.bkm!==undefined){bkT=x.bkm;return bookEdit()}
   if(x.bt!==undefined){bkT=x.bt;bookEdit();return $('#bookI').focus()}
   if(x.by){const B=D.map.books,b=B[x.by];putMap('books',{...B,[x.by]:{...b,ty:b.ty=='m'?'':'m'}});bookEdit();heads();return list()}
