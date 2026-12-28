@@ -750,7 +750,7 @@ const waiting=(c,d)=>(D[c]?.[d]?.items||[]).filter(i=>i.s?.length&&!i.r&&!i.end)
 const duePages=c=>Object.keys(D[c]||{}).sort().filter(d=>waiting(c,d).some(i=>i.td||rd(c,d)<=now()));
 const resBtns=()=>`<span class="rs"><button class="tg" data-cmp>발상 비교</button>${['○','△','✕'].map(v=>`<button class="tg" data-res="${v}" aria-label="다시 푼 결과 ${v}">${v}</button>`).join('')}</span>`;
 function resLine(it){
-  if(it.end)return`<div class="more" style="align-items:center"><span class="badge">${it.end}</span>${it.end=='멈춤'&&!it.mv?`<small style="color:var(--mut)">해결한 날에 눌러요.</small><button data-solve>해결해서 오늘로 옮기기</button>`:''}</div>`;
+  if(it.end)return`<div class="more" style="align-items:center"><span class="badge">${it.end}</span>${it.end=='△3'?'<small style="color:var(--mut)">다음 공부 날, 같은 이름표의 안 푼 문제 1개로 확인해요.</small>':it.end=='분석 완료'?'<small style="color:var(--mut)">핵심 개념, 발상, 안 풀린 이유를 적어요.</small>':''}${it.end=='멈춤'&&!it.mv?`<small style="color:var(--mut)">해결한 날에 눌러요.</small><button data-solve>해결해서 오늘로 옮기기</button>`:''}</div>`;
   if(it.r)return`<div class="more" style="align-items:center"><span class="badge">${it.r=='○'?'○ 통과':`다시 풀어서 ${it.r}`}${it.mv?` · ${md(it.mv.d)}로 옮김`:''}</span></div>`;
   return it.s?.length&&(it.td||rd(coll(),date)<=now())?`<div class="du" style="grid-column:span 6" data-rd="${date}" data-ri="${it.id}"><small>다시 푼 결과</small>${resBtns()}</div>`:'';
 }
@@ -762,10 +762,10 @@ function change(c,d,id,fn){const a=D[c][d].items,i=a.findIndex(x=>x.id==id),old=
 function result(d,id,v){const c=coll();change(c,d,id,it=>{
   const s=[...it.s,v],z=s.filter(x=>x!='(✕)'),run=n=>z.length>=n&&z.slice(-n).every(x=>x==v);it.r=v;it.rt=now();
   if(v=='○')return'○ 통과. 일요일에 발상만 한 번 더.';
-  if(v=='△'&&run(3)){it.end='△3';return'△가 3번이라 놓아줘요. 다음 공부 날 같은 이름표의 안 푼 문제 1개로 확인해요.'}
-  if(v=='✕'&&it.solved){it.end='분석 완료';return'분석 완료. 핵심 개념, 발상, 안 풀린 이유를 적어요.'}
-  if(v=='✕'&&(run(3)||z.filter(x=>x=='✕').length>=4)){it.end='멈춤';return'다시 풀기를 멈춰요. 개념을 해결한 날에 오늘로 옮겨요.'}
-  move(c,d,it,s);return`${sd(s)} · 오늘 날짜로 옮겼어요. 다시 풀 날은 ${md(rd(c,now()))}이에요.`})}
+  if(v=='△'&&run(3)){it.end='△3';return'△가 3번이라 놓아줘요.'}
+  if(v=='✕'&&it.solved){it.end='분석 완료';return'분석 완료로 끝냈어요.'}
+  if(v=='✕'&&(run(3)||z.filter(x=>x=='✕').length>=4)){it.end='멈춤';return'다시 풀기를 멈췄어요.'}
+  move(c,d,it,s);return`${sd(s)} · 오늘로 옮겼어요. 다시 풀 날 ${md(rd(c,now()))}`})}
 /* 아이디어·방향성: 기록 노트에서 가져오기 */
 function pulls(){const N=NB[nb],R=D[N.src]?.[date]?.items||[],I=items();return R.map((i,n)=>[i,n+1]).filter(([i])=>(N.g?i.s?.length||i.loc:nb=='kh'?i.star:no1(i))&&!I.some(x=>x.rid==i.id||(x.loc&&x.loc.trim()==(i.loc||'').trim()&&(x.bk||'')==(i.bk||''))))}
 function pull(id){const N=NB[nb],R=D[N.src][date].items,k=R.findIndex(x=>x.id==id),r=R[k],x={rid:r.id,...posOf(fixLoc(r))};
@@ -809,7 +809,7 @@ function drawChk(){
 }
 const openChk=()=>{chk.open=1;chk.sec=((Date.now()-chk.t)/1000).toFixed(1);drawChk()};
 const nextChk=v=>{const[d,id]=chk.L[chk.k];if(!chk.again){chk.res[id]=v;wmark(d,id,chk.i,v)}chk.k++;chk.open=0;chk.t=Date.now();drawChk()};
-function sendWords(it){if(!ready.ew)return toast('단어 노트를 아직 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.');
+function sendWords(it){if(!ready.ew)return toast('불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.');
   const t=now(),P=have('ew',t),h=new Set(P.items.map(x=>(x.w||'').trim().toLowerCase())),a=String(it.wd||'').split(/[,،、·\n]/).map(x=>x.trim()).filter(x=>x&&!h.has(x.toLowerCase()));
   if(!a.length)return toast(it.wd?'이미 오늘 단어 노트에 있어요.':'막은 단어를 먼저 적어요.');
   const n=a.map(w=>({id:uid(),kind:'v',t:Date.now(),w,m:''})),old=it.sent2||[],id=it.id,d=date;P.items.push(...n);it.sent2=[...old,...a];touch('ew',t);touch();
@@ -894,7 +894,7 @@ function carry(it,only){
   D[c][t]??={items:[]};D[c][t].items.push(n);touch(c,t);undo=()=>{D[c][t].items=D[c][t].items.filter(x=>x.id!=n.id);touch(c,t);render()};
   toast(msg,'되돌리기');render();
 }
-let tt;function toast(m,b){$('#toast').innerHTML=`<span>${esc(m)}</span>${b?`<button>${b}</button>`:''}`;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,m.length>34?6000:2700)}
+let tt;function toast(m,b){$('#toast').innerHTML=`<span>${esc(m)}</span>${b?`<button>${b}</button>`:''}`;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,2700)}
 function pop(el,opts){const p=$('#pop'),r=el.getBoundingClientRect();p.innerHTML=opts.map((o,i)=>`<button data-p="${i}">${esc(o[0])}</button>`).join('');p.hidden=false;p.opts=opts;p.style.top=scrollY+Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-10))+'px';p.style.left=Math.max(10,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-10))+'px';p.firstChild.focus({preventScroll:true})}
 
 /* 달력. 아이패드 기본 달력은 단추 말을 바꿀 수 없어서 직접 그린다 */
@@ -979,11 +979,11 @@ async function saveFile(name,text,type){
     const f=new File([text],name,{type});
     if((navigator.standalone||/iPad|iPhone/.test(navigator.userAgent))&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name=='AbortError')return false}}
     const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);return true;
-  }catch{try{await navigator.clipboard.writeText(text);toast('파일로 저장할 수 없어서 내용을 복사했어요. 메모 앱에 붙여 넣으세요.')}catch{toast('지금은 저장할 수 없어요. 다른 브라우저에서 다시 해 주세요.')}return false}
+  }catch{try{await navigator.clipboard.writeText(text);toast('파일 대신 복사했어요. 메모 앱에 붙여 넣으세요.')}catch{toast('저장하지 못했어요. 다른 브라우저에서 해 주세요.')}return false}
 }
 async function backup(){
   if(!await loadAll())return;const docs={};for(const c of COLS)for(const d in D[c]||{})docs[c+'/'+d]=D[c][d];
-  if(await saveFile(`타자노트_백업_${now()}.json`,JSON.stringify({app:'타자노트',v:1,at:new Date().toISOString(),docs}),'application/json')){ls.set('bk',now());side();toast('백업 파일을 만들었어요. 파일 앱이나 드라이브에 저장됐는지 확인해 주세요.')}
+  if(await saveFile(`타자노트_백업_${now()}.json`,JSON.stringify({app:'타자노트',v:1,at:new Date().toISOString(),docs}),'application/json')){ls.set('bk',now());side();toast('백업했어요. 파일 앱에 있는지 확인해 주세요.')}
 }
 /* 불러온 파일은 모양을 확인하고, 기호와 번호 칸에서 화면을 깨뜨릴 글자를 뺀다 */
 function clean(v,free){if(typeof v=='string')return free?v:v.replace(/[<>"'&`]/g,'');if(Array.isArray(v))return v.map(x=>clean(x,free));if(v&&typeof v=='object')return Object.fromEntries(Object.entries(v).filter(([k])=>/^[\w-]+$/.test(k)&&k!='__proto__').map(([k,x])=>[k,clean(x,FREE.has(k))]));return v}
@@ -1088,7 +1088,7 @@ document.addEventListener('click',e=>{
     else{const r=(it.br||[]).find(r=>r[0]==i||r[1]==i);if(!st&&r)it.br=it.br.filter(z=>z!=r);else if(!st||st[0]!=it.id){st=[it.id,i];return redraw(sec,it)}else{it.br=[...(it.br||[]),[Math.min(st[1],i),Math.max(st[1],i)]];st=null}}
     touch();return redraw(sec,it)}
   if(x.menu!==undefined){const a=items(),i=a.indexOf(it),at=()=>items().findIndex(z=>z.id==it.id),mv=n=>()=>{const j=at(),[z]=items().splice(j,1);items().splice(j+n,0,z);touch();list()},o=[];
-    if(NB[nb].r&&it.s?.length&&!it.mv&&!it.end)o.push(['백지에서 못 떠올림 (✕)',()=>change(coll(),date,it.id,i=>{if(!i.r&&i.s.slice(-2).join('')=='(✕)(✕)'){i.s=[...i.s,'(✕)'];i.td=now();return'(✕)가 3번이에요. 오늘 해설 없이 다시 풀고 결과를 눌러요.'}move(coll(),date,i,[...i.s,...(i.r?[i.r]:[]),'(✕)']);i.r??='(✕)';return'(✕)를 붙여 오늘 날짜로 옮겼어요.'})]);
+    if(NB[nb].r&&it.s?.length&&!it.mv&&!it.end)o.push(['백지에서 못 떠올림 (✕)',()=>change(coll(),date,it.id,i=>{if(!i.r&&i.s.slice(-2).join('')=='(✕)(✕)'){i.s=[...i.s,'(✕)'];i.td=now();return'(✕)가 3번이에요. 오늘 해설 없이 다시 풀어요.'}move(coll(),date,i,[...i.s,...(i.r?[i.r]:[]),'(✕)']);i.r??='(✕)';return'(✕)를 붙여 오늘 날짜로 옮겼어요.'})]);
     if(NB[nb].r&&it.r)o.push(['다시 푼 결과 지우기',()=>change(coll(),date,it.id,i=>{if(i.mv)unmove(coll(),i);for(const k of['r','rt','end','mv'])delete i[k];return'결과를 지웠어요.'})]);
     if(hasPos(NB[nb],it.kind))o.push(['교재 바꾸기',()=>{const z=v=>()=>{const y=find(it.id);if(!y)return;y.bk=v;touch();heads();list()},B=books();if(!B.length){bkT='';return bookEdit()}setTimeout(()=>pop(b,[...B.map(x=>[x.n,z(x.id)]),['교재 없음',z('')]]))}]);if(it.kind!='w'&&!/[rhf]$|^ew$/.test(nb))o.push([nb=='kd'&&it.kind!='p'?'오늘 날짜로 다시 적기':'오늘 날짜로 옮기기',()=>carry(find(it.id))]);if(NB[nb].g&&/q|mv/.test(it.kind)&&it.name)o.push(['교정만 오늘 다시 적기',()=>carry(find(it.id),1)]);
     if(i)o.push(['위로',mv(-1)]);if(i<a.length-1)o.push(['아래로',mv(1)]);
