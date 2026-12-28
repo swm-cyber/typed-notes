@@ -35,7 +35,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 aside{background:var(--side);padding:max(26px,env(safe-area-inset-top,0px)) 16px 20px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-left:12px}h1{font-size:19px;font-weight:700;white-space:nowrap}
 .icons{display:flex;margin-right:-4px}.icon-btn{width:40px;height:44px;border-radius:12px;display:grid;place-items:center;position:relative}.icon-btn svg{width:20px;height:20px;pointer-events:none}.icon-btn:active{background:var(--line)}
-.icon-btn.due::after{content:"";position:absolute;right:7px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.wkb.icon-btn{width:auto;padding:0 14px;margin-left:4px;background:var(--tile);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}.wkb.due{padding-right:22px}.icon-btn.due::after{content:"";position:absolute;right:7px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--red)}
 .listh{margin:26px 12px 6px;font-size:13px;color:var(--mut)}
 #nbs{display:grid;gap:2px}
 #nbs button{text-align:left;min-height:56px;padding:8px 12px;border-radius:13px;font-size:16px;font-weight:600;line-height:1.35}
@@ -99,7 +99,7 @@ main{width:100%;max-width:1000px;margin:0 auto;padding:max(20px,env(safe-area-in
 #gae{padding:12px 0 0;gap:4px;color:var(--mut);font-size:15px;flex-wrap:wrap}#gae b{color:var(--ink);font-size:18px;min-width:26px;text-align:center}#gae .ib{color:var(--acc)}
 .box{background:var(--tint);border-radius:16px;padding:16px 18px;margin-top:14px}.box>b{font-size:17px;font-weight:700}.box>p{margin:2px 0 10px;color:var(--mut);font-size:14px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}.box .pill{background:var(--dot)}.pill small{color:var(--mut);font-weight:500;font-size:14px;margin-left:6px}
-.du{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid var(--line);padding:9px 0}.du:last-child{padding-bottom:0}.du .see{flex-basis:100%;margin:0;background:var(--popt,var(--tile));border-radius:11px;padding:10px 14px;color:var(--ink);font-size:16px}.du .see b{font-size:16px}.du .tg[aria-expanded=true]{font-weight:700}.tg.tm{min-width:86px;font-variant-numeric:tabular-nums}.tg.tm.on{background:var(--band);color:var(--on);border-color:transparent;font-weight:700}.tg.tm.last,.tg.tm.over{background:#c62828;color:#fff;border-color:transparent;font-weight:700}.k28 .li{flex:1;min-width:200px;margin:0}.k28 .li b{font-size:17px}#todo button:disabled{order:1}.box .pill[aria-pressed=true]{background:var(--band);color:var(--on)}.du b{font-size:17px;font-weight:700}.du small{color:var(--mut);font-size:14px}.rs{margin-left:auto;display:flex;gap:6px}
+.du{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid var(--line);padding:9px 0}.du:last-child{padding-bottom:0}.du .see{flex-basis:100%;margin:0;background:var(--popt,var(--tile));border-radius:11px;padding:10px 14px;color:var(--ink);font-size:16px}.du .see b{font-size:16px}.du .tg[aria-expanded=true]{font-weight:700}.tg.tm{min-width:86px;font-variant-numeric:tabular-nums}.tg.tm.on{background:var(--band);color:var(--on);border-color:transparent;font-weight:700}.tg.tm.last,.tg.tm.over{background:#c62828;color:#fff;border-color:transparent;font-weight:700}.k28 .li{flex:1;min-width:200px;margin:0}.k28 .li b{font-size:17px}.wkd{width:11px;height:11px;border-radius:50%;flex:none}.po[data-wk] u{font-size:15px;font-weight:700;white-space:nowrap;width:auto}.it{scroll-margin-top:12px}#todo button:disabled{order:1}.box .pill[aria-pressed=true]{background:var(--band);color:var(--on)}.du b{font-size:17px;font-weight:700}.du small{color:var(--mut);font-size:14px}.rs{margin-left:auto;display:flex;gap:6px}
 
 /* 한 줄에 하나: 채점기 답안 줄처럼 다섯 줄씩 한 덩어리 */
 .cn,.wd{border-radius:0;margin:0}
@@ -243,6 +243,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
       <button type="button" class="icon-btn" id="openData" title="데이터 · 백업" aria-label="데이터 및 백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7.5 6.5h.01M7.5 17.5h.01M12 6.5h5M12 17.5h5"/></svg></button>
       <button type="button" class="icon-btn" id="openHelp" title="사용 팁" aria-label="사용 팁"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6M12 17v.01"/></svg></button>
       <button type="button" class="icon-btn" id="theme" title="라이트/다크 전환" aria-label="라이트 또는 다크로 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></svg></button>
+      <button type="button" class="icon-btn wkb" id="wkB" aria-haspopup="dialog">주간 점검</button>
     </div></header>
     <p class="listh" id="listh"></p>
     <nav id="nbs" aria-label="노트"></nav>
@@ -353,7 +354,7 @@ const IDEA=(T0,o)=>{const T=T0[0][1];return{
   a:{n:'별해',f:[{t:'note',x:'○로 맞힌 문제의 다른 풀이. 태그는 붙이지 않아요.'},POS,{t:'lab',l:'원리 이름표'},tx('idea','발상 한 줄',{h:1,ph:'더 짧거나 빠른 길 한 줄'})],ref:[['별해 기준',o?'ol5':'ml5']]},
   c:{n:'교정',f:[CORR,{...{t:'tog',k:'d28',l:'28일 뒤 확인에서 못 떠올림'},when:i=>i.rw}]},
   p:{n:'원리 정리',f:[{t:'lab',l:'원리 이름표',ph:'같은 이름표가 3번째 나온 주 일요일에'},{t:'grp'},tx('sig','신호',{h:1,ph:'이 원리가 필요하다는 걸 알려 준 조건'}),tx('act','행동',{h:1,ph:'어떻게 처리했는지'}),tx('note','주의',{h:1,ph:'안 통하는 경우, 문제마다 달랐던 변형'})],ref:[['만드는 순서',o?'ow2':'mw2']]},
-  w:{n:'다음 주',f:[{t:'auto'},pk('cg','의식할 계 교정',FIX('계'),{w:3,own:'교정 이름',auto:()=>aims(nb[0],nextW(date)).cg}),pk('ch',o?'의식할 해·근 교정':'의식할 해 교정',FIX(o?'해근':'해'),{w:3,own:'교정 이름',auto:()=>aims(nb[0],nextW(date)).ch}),pk('foc','집중할 태그 · 단원',()=>[['태그',[...T].map(t=>[t,'',TN[t]])],...unitG()],{w:3,m:4,sep:' · ',own:'다른 단원'}),pk('plus','얹는 훈련 (한 주에 하나)',TRN,{w:3})]}}};
+  w:{n:'주간 점검',f:[{t:'auto'},pk('cg','의식할 계 교정',FIX('계'),{w:3,own:'교정 이름',auto:()=>aims(nb[0],nextW(date)).cg}),pk('ch',o?'의식할 해·근 교정':'의식할 해 교정',FIX(o?'해근':'해'),{w:3,own:'교정 이름',auto:()=>aims(nb[0],nextW(date)).ch}),pk('foc','집중할 태그 · 단원',()=>[['태그',[...T].map(t=>[t,'',TN[t]])],...unitG()],{w:3,m:4,sep:' · ',own:'다른 단원'}),pk('plus','얹는 훈련 (한 주에 하나)',TRN,{w:3})]}}};
 const CON=(ph,u)=>({i:{n:'개념',num:1,cn:1,f:[pk('unit','',UNIT,{w:2,ph:'단원',own:'다른 단원'}),ln('name','',{w:4,big:1,ph,nl:'이름',enter:1})]}});
 const no1=i=>i.s?.[0]&&i.s[0]!='○';
 /* 모의고사 날 운영 기록 (실전 운영 규칙 3장): 되도록 눌러서 끝낸다. mk=접어 두는 묶음, x=그 안에서 자세히를 눌러야 나오는 칸, old=예전 칸(적은 것이 있을 때만), nums=숫자판, auto=비어 있으면 그날 기록에서 채우는 값 */
@@ -698,7 +699,7 @@ function side(){
   $('#nbs2').innerHTML=L.map(([k,v])=>`<button data-nb="${k}" ${cur(k)}>${v.n}</button>`).join('');
   const b=$('#nbs2 [aria-current]'),p=$('#nbs2');if(p.scrollWidth>p.clientWidth)p.scrollLeft=b.offsetLeft-60;
   const last=ls.get('bk'),old=!last||last<plus(now(),-6),any=Object.values(D).some(c=>Object.keys(c||{}).length);
-  $('#openData').classList.toggle('due',any&&old&&!cloud);$('#bk').hidden=cloud||!any;$('#bk').textContent=last?`백업 ${md(last)}`+(old?' · 다시 하기':''):'아직 백업하지 않았어요';
+  $('#openData').classList.toggle('due',any&&old&&!cloud);$('#bk').hidden=cloud||!any;$('#wkB').classList.toggle('due',wkDue());$('#bk').textContent=last?`백업 ${md(last)}`+(old?' · 다시 하기':''):'아직 백업하지 않았어요';
 }
 function week(){
   const m=plus(date,-((pd(date).getDay()+6)%7));
@@ -873,6 +874,14 @@ function stats(){
 }
 function statText(a,z){const len=Math.round((pd(z)-pd(a))/864e5)+1,p=len==1?'d':len==7?'w':'m',[b,y]=span2(p,shift(p,a,-1));return'\n# 통계 (괄호는 '+PN[p][1]+')\n'+Object.keys(COL).map(s=>{const c=measure(s,a,z),o=measure(s,b,y);return`\n## ${s}\n${c.m.map((q,i)=>`- ${q.l}: ${fmt(q)} (${fmt(o.m[i])})`).join('\n')}\n- 태그: ${c.tags.map(([t,n])=>t+' '+n).join(', ')||'없음'}\n${s=='국어'&&p=='w'?`- 다음 주 의식 태그: ${focT(plus(a,7))||'없음'}\n- 다음 주 표시할 교정: ${markT(plus(a,7))||'없음'}\n- 의식 태그에 속한 교정 (추천 순): ${markC(plus(a,7))||'없음'}\n`:KEY[s]&&p=='w'?`- 다음 주 의식할 교정: ${aimT(KEY[s],plus(a,7))||'없음'}\n`:''}`}).join('')}
 
+/* ---------- 주간 점검: 맨 위 단추에서 과목을 골라 시작한다. 이번 주(일~토)에 적은 것이 있으면 그것을 연다 ---------- */
+const WK={국어:'kd',수학:'mi',영어:'es',과학:'si',사회:'oi'};
+const wkOf=s=>{const L=flat(WK[s]).filter(i=>i.kind=='w'&&i.d<=now());return{cur:L.filter(i=>i.d>=sun(now())).at(-1),last:L.at(-1)}};
+/* 일요일에, 지난주에 적은 것이 있는데 아직 점검하지 않은 과목이 있으면 점을 띄운다 */
+const wkDue=()=>wd(now())=='일'&&Object.keys(WK).some(s=>!wkOf(s).cur&&Object.values(NB).some(v=>v.s==s&&Object.keys(D[v.c]||{}).some(d=>d>=plus(now(),-7)&&d<now()&&D[v.c][d].items?.length)));
+function wkOpen(){$('#pickT').textContent='주간 점검';$('#pickB').innerHTML=`<p>일요일마다 과목별로 한 번이에요.</p><div class="pg">${Object.keys(WK).map(s=>{const{cur,last}=wkOf(s),ok=ready[WK[s]];return`<button type="button" class="po" data-wk="${s}" ${ok?'':'disabled'}><i class="wkd" style="background:${COL[s][0]}"></i><span><b>${s}</b><small>${!ok?'불러오는 중':cur?`${md(cur.d)} ${wd(cur.d)}에 적었어요`:last?`지난번 ${md(last.d)} ${wd(last.d)}`:'아직 한 적 없어요'}</small></span><u>${cur?'✓':'시작'}</u></button>`}).join('')}</div>`;$('#pickModal').hidden=false}
+function wkGo(s){const{cur}=wkOf(s);$('#pickModal').hidden=true;look=false;date=cur?.d||now();const m=ls.get('last')||{};m[s]=WK[s];ls.set('last',m);setNb(WK[s]);if(!cur)add('w');$(`[data-id="${cur?.id||items().at(-1).id}"]`)?.scrollIntoView({block:'start'})}
+
 /* ---------- 교재: 과목마다 만들고, 적은 문제를 교재별로 묶는다. 지워도 적은 문제에는 이름이 남는다 ---------- */
 let cb=ls.get('cb')||{},bf={};
 const putMap=(k,v)=>{(D.map??={})[k]=v;pend['map/'+k]=JSON.parse(JSON.stringify(v));ls.set('pend',pend);stat();flush()};
@@ -880,7 +889,7 @@ const books=(s=NB[nb].s)=>Object.entries(D.map?.books||{}).filter(([,b])=>b?.s==
 const curBook=()=>{const s=NB[nb].s,B=books(s);return B.some(b=>b.id==cb[s])?cb[s]:B.at(-1)?.id||''};
 /* 문제를 적는 단추는 교재나 모의고사를 만들어야 켜진다 */
 const locked=k=>hasPos(NB[nb],k)&&!books().length;
-function addBar(){$('#add').innerHTML=Object.entries(NB[nb].kinds).map(([k,v],i)=>`<button data-add="${k}" class="${i?'':'primary'}" ${locked(k)?'aria-disabled="true"':''}>+ ${v.n}</button>`).join('')}
+function addBar(){$('#add').innerHTML=Object.entries(NB[nb].kinds).filter(([k])=>k!='w').map(([k,v],i)=>`<button data-add="${k}" class="${i?'':'primary'}" ${locked(k)?'aria-disabled="true"':''}>+ ${v.n}</button>`).join('')}
 const hasPos=(N,k)=>(k?[N.kinds[k]]:Object.values(N.kinds)).some(x=>x?.f.includes(POS));
 /* 교재와 모의고사 줄: DAILY 바로 밑. 노트를 바꿔도 자리가 그대로이도록 쓰기 화면에서는 늘 보인다 */
 function bookBar(){addBar();const B=books(),c=curBook(),h=$('#books');h.hidden=!!look||!!only||!!chk;if(h.hidden)return;
@@ -1165,6 +1174,8 @@ document.addEventListener('click',e=>{
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
+  if(b.id=='wkB')return wkOpen();
+  if(x.wk)return wkGo(x.wk);
   if(x.bk){const s=NB[nb].s;cb[s]=x.bk;ls.set('cb',cb);heads();return bookBar()}
   if(x.bkm!==undefined){bkT=x.bkm;return bookEdit()}
   if(x.bt!==undefined){bkT=x.bt;bookEdit();return $('#bookI').focus()}
