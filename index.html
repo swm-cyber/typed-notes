@@ -335,7 +335,7 @@ const tx=(k,l,o={})=>({k,l,t:'area',...o}),ln=(k,l,o={})=>({k,l,t:'line',...o});
 /* 값이 정해진 칸: 창에서 고른다. G=고를 것(묶음 이름, [값, 덧붙이는 말]), m=여러 개, sep=사이 글자, own=직접 적기 */
 const NUM5=['①','②','③','④','⑤'];
 const pk=(k,l,G,o={})=>({k,l,t:'pick',G,...o});
-/* pos=쪽·번호, ans=답(객관식 단추, 주관식 글), seg=둘셋 가운데 하나. 포장은 고난도 노트로 옮겨서, 예전에 적은 것이 있을 때만 다른 노트에 보인다 */
+/* pos=쪽·번호, ans=답(객관식 단추), seg=둘셋 가운데 하나. 포장은 고난도 노트로 옮겨서, 예전에 적은 것이 있을 때만 다른 노트에 보인다 */
 const POS={t:'pos'},ANS=(k,l,o={})=>({k,l,t:'ans',...o}),SEG=(k,l,vs,o={})=>({k,l,vs,t:'seg',...o});
 const CORR={t:'corr'},H={h:1},PACK=l=>({t:'pk',k:'pack',opt:l,when:i=>i.pack}),PACK1={t:'pk',k:'pack'},TRAPS=l=>({t:'trap',k:'tp',opt:l});
 const GYE={m:['부호','옮겨 적기','조건 누락'],o:['비율','증감','단위','옮겨 적기']},AREA=['인문','사회','과학','기술','예술','현대시','고전 시가','현대 소설','고전 소설','극·수필'];
@@ -627,14 +627,15 @@ function sentence(it){
   return `<div class="tags"><button class="tg" data-mk="u" aria-pressed="${mk=='u'}">밑줄</button><button class="tg" data-mk="b" aria-pressed="${mk=='b'}">괄호</button><small style="color:var(--mut)">${mk=='u'?'본동사를 눌러요':'꾸밈말의 첫 단어와 끝 단어를 눌러요'}</small></div><div class="sent">${w.map((x,i)=>{const o=b.filter(r=>r[0]==i).length,c=b.filter(r=>r[1]==i).length,p=b.some(r=>r[0]<=i&&i<=r[1]);return`<button data-w="${i}" class="${u.includes(i)?'u':''} ${p?'p':''} ${st&&st[0]==it.id&&st[1]==i?'st':''}">${'('.repeat(o)}${esc(x)}${')'.repeat(c)}</button>`}).join(' ')}</div>`;
 }
 const hv=(f,o)=>S(o[f.k])||f.auto?.(o)||'';
-const isSa=(i,k)=>i[k+'S']??!!(S(i[k])&&!/^[①-⑤](\s*→\s*[①-⑤])*$/.test(S(i[k])));
+/* 답을 적는 국어·영어는 모두 객관식이다. 글로 적은 답은 예전 것만 남아 있다 */
+const isSa=(i,k)=>!!(S(i[k])&&!/^[①-⑤](\s*→\s*[①-⑤])*$/.test(S(i[k])));
 const PICKS=/^(pick|trap|pk|tags)$/,shown=(it,f)=>f.t=='corr'?it.name||it.sig||it.act||it._corr||f.auto?.(it):f.t=='trap'?it.tp?.length||it._tp:it[f.k]||it['_'+f.k];
 function field(it,f){
   if(f.when&&!f.when(it))return'';
   if(f.opt&&!shown(it,f))return'';
   if(f.t=='lab')return`<div class="f h ${f.w?'w'+f.w:''}">${fld(it,ln('label',f.l,{ph:f.ph,big:1}))}<div data-live="label">${(x=>x&&`<p class="nb">${x}</p>`)(labNote(it))}</div></div>`;
   if(f.t=='pos'){fixLoc(it);return[['pg','쪽'],['no','번호']].map(([k,l])=>fld(it,ln(k,l,{num:1,big:1}),2).replace('class="f ','class="f hf ')).join('')+(it.loc0?fld(it,ln('loc0','전에 적은 위치')).replace('class="f ','class="f l0 '):'')}
-  if(f.t=='ans'){const v=S(it[f.k]),C=v.split('→').map(S).filter(Boolean),sa=isSa(it,f.k);return`<div class="tags ans ${f.h?'h':''}"><span class="lb">${esc(f.l)}</span>${sa?`<input class="sa" data-k="${f.k}" id="${it.id}-${f.k}" value="${esc(v)}" autocomplete="off" aria-label="${esc(f.l)} 주관식">`:`<span>${NUM5.map(n=>{const i=C.indexOf(n);return`<button type="button" class="tg" data-an="${f.k}" data-v="${n}" data-mx="${f.m||1}" aria-pressed="${i>=0}" aria-label="${n}">${NUM5.indexOf(n)+1}${C.length>1&&i>=0?`<sup>${i+1}</sup>`:''}</button>`}).join('')}</span>`}<button type="button" class="lk" data-as="${f.k}">${sa?'객관식으로':'주관식으로'}</button></div>`}
+  if(f.t=='ans'){const v=S(it[f.k]),C=v.split('→').map(S).filter(Boolean),sa=isSa(it,f.k);return`<div class="tags ans ${f.h?'h':''}"><span class="lb">${esc(f.l)}</span>${sa?`<input class="sa" data-k="${f.k}" id="${it.id}-${f.k}" value="${esc(v)}" autocomplete="off" aria-label="${esc(f.l)} 주관식">`:`<span>${NUM5.map(n=>{const i=C.indexOf(n);return`<button type="button" class="tg" data-an="${f.k}" data-v="${n}" data-mx="${f.m||1}" aria-pressed="${i>=0}" aria-label="${n}">${NUM5.indexOf(n)+1}${C.length>1&&i>=0?`<sup>${i+1}</sup>`:''}</button>`}).join('')}</span>`}${sa?`<button type="button" class="lk" data-as="${f.k}">객관식으로</button>`:''}</div>`}
   if(f.t=='seg')return`<div class="tags w3"><span class="lb">${esc(f.l)}</span><span>${f.vs.map(v=>`<button type="button" class="tg" data-sv="${f.k}" data-v="${v}" aria-pressed="${it[f.k]==v}">${v}</button>`).join('')}</span></div>`;
   if(f.t=='two'){const k=it.ok||[];return`<div class="tags"><span class="lb">훈련 성공 (다른 날, 다른 문제로 두 번)</span><span>${[0,1].map(i=>`<button type="button" class="tg" data-tw="${i}" aria-pressed="${!!k[i]}">${k[i]?`${i+1}번째 ${md(k[i])}`:`${i+1}번째`}</button>`).join('')}</span>${k[0]&&k[1]?'<span class="badge">끝</span>':''}</div>`}
   if(f.t=='note')return`<p class="f nt0">${f.x}</p>`;
@@ -1130,7 +1131,7 @@ document.addEventListener('click',e=>{
   if(x.ks){const n=+x.ks[0],v=x.ks[1],s=[...(it.s||[])];if(s[n]==v)s.length=n;else{s[n]=v;if(!n)s.length=1}it.s=s;touch();redraw(sec,it);return heads()}
   if(x.sy){it.s=it.s?.[0]==x.sy?[]:[x.sy];touch();redraw(sec,it);return heads()}
   if(x.an){const C=S(it[x.an]).split('→').map(S).filter(v=>NUM5.includes(v)),m=+x.mx,on=C.includes(x.v);it[x.an]=(on?C.filter(v=>v!=x.v):m>1?[...C,x.v].slice(-m):[x.v]).join(' → ');touch();return redraw(sec,it)}
-  if(x.as){const k=x.as;it[k+'S']=!isSa(it,k);if(!it[k+'S']&&!/^[①-⑤]/.test(S(it[k]))){const old=it[k];it[k]='';if(old){undo=()=>{const z=find(it.id);z[k]=old;z[k+'S']=true;touch();list()};toast('주관식 답을 지웠어요.','되돌리기')}}else if(it[k+'S'])it[k]='';touch();redraw(sec,it);if(it[k+'S'])$(`#${CSS.escape(it.id+'-'+k)}`)?.focus();return}
+  if(x.as){const k=x.as,old=it[k];it[k]='';undo=()=>{const z=find(it.id);z[k]=old;touch();list()};toast('글로 적은 답을 지웠어요.','되돌리기');touch();return redraw(sec,it)}
   if(x.sv){it[x.sv]=it[x.sv]==x.v?'':x.v;touch();return redraw(sec,it)}
   if(x.tw!==undefined){const i=+x.tw,k=[it.ok?.[0]||'',it.ok?.[1]||''];if(!k[i]&&k[1-i]==now())return toast('다른 날에 한 번 더 성공해야 해요.');k[i]=k[i]?'':now();it.ok=k;touch();return redraw(sec,it)}
   if(x.lv){it.lv=it.lv==x.lv?'':x.lv;touch();return redraw(sec,it)}
