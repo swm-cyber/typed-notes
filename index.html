@@ -362,7 +362,7 @@ const seq=(a,z)=>[['',Array.from({length:z-a+1},(_,i)=>[String(a+i)])]],splitN=v
 const MOCK=(s,T)=>{const N={k:45,e:45,m:30}[s]||25,R=/[mso]/.test(s),many={m:N,sep:', ',nums:1},num=(k,l,o)=>pk(k,l,()=>seq(1,N),{...many,...o}),from=(k,l,src,no,o)=>pk(k,l,p=>[['',splitN(p[src]).map(x=>[x])]],{...many,no,...o}),er=i=>({when:p=>p['md'+i]||p['me'+i]||splitN(p.merr).includes(MERR[i][0])});
   const by=v=>p=>[...new Set((p.items||[]).filter(i=>i.s?.[0]==v&&!i.from&&(bn(i)?D.map.books[i.bk].ty=='m':!i.pg)&&+i.no>0&&+i.no<=N).map(i=>+i.no))].sort((a,b)=>a-b).join(', ');
   return[...(R?[ln('mscore','점수',{w:3,num:1}),pk('mleft','못 푼 문항 수',()=>seq(0,N),{w:3,nums:1})]:[]),
-  ...T.map(([k,l],i)=>pk('tk'+(i+1),l+' (분)',()=>seq(1,60),{w:T.length>2?2:3,nums:1,own:'60분이 넘으면'})),
+  ...T.map(([k,l],i)=>pk('tk'+(i+1),l+' (분)',()=>seq(1,60),{w:T.length>2?2:3,nums:1,own:'60분이 넘으면',old:R&&s=='m'})),
   num('mq','헷갈린 문제',{auto:by('△')}),num('mg','찍은 문제'),num('mw','틀린 문제',{auto:by('✕')}),
   ...[...T.map(([k,l,h])=>pk(k,l+' 끝난 시각',()=>[],{w:T.length>2?2:3,tm:h,old:1})),
   num('mskip','넘긴 문항'),from('mback','돌아와 푼 것','mskip','먼저 넘긴 문항을 골라요.',{w:2}),from('mok','그중 ○','mback','먼저 돌아와 푼 것을 골라요.',{w:2}),pk('mfix','검토로 잡은 실수',()=>seq(0,9),{w:2,nums:1}),
