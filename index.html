@@ -387,6 +387,8 @@ const MOCK=(s,T)=>{const N={k:45,e:45,m:30}[s]||25,R=/[mso]/.test(s),many={m:N,s
   num('md3','마킹: 번호',er(3)),pk('me4','배분: 무엇이',()=>list1(['중간 확인이 늦음','마킹이 늦음','2회독 시간이 모자람']),{m:3,sep:', ',...er(4)}),
   pk('mshk','흔들린 순간',()=>list1([...(SHK[s]||[]),'막힌 뒤 다음 문항을 서두름','연달아 막힘','시계를 보고 급해짐','넘길지 망설임',...(s=='k'?[]:['앞 시험이 신경 쓰임'])]),{w:3,m:6,sep:', ',own:'다른 순간'}),num('mshn','흔들린 순간: 번호',{w:3}),
   tx('mock','전에 적은 기록',{old:1}),tx('mnote','더 적을 것',{r:3})].map(f=>({...f,x:1}))].map(f=>({...f,mk:1}))};
+/* 모의고사 날인지: 운영 기록을 적었거나, 모의고사로 만든 묶음에 새 문제를 적었거나 */
+const mkDay=(c,d)=>{const p=D[c]?.[d];return mkOn(c,p)||(p?.items||[]).some(i=>!i.from&&D.map?.books?.[i.bk]?.ty=='m')};
 const mkOn=(c,p)=>!!p&&(Object.values(NB).find(n=>n.c==c)?.head||[]).some(f=>f.mk&&p[f.k]);
 /* w=함께 불러올 모음, src=번호를 가져올 기록 노트, r=짝이 되는 아이디어 노트, head=날짜마다 한 번 적는 칸 */
 const NB={
@@ -479,7 +481,7 @@ function touch(c=coll(),d=date){
 async function flush(){
   if(!db)return;
   for(const p of Object.keys(pend)){
-    if(busy[p])continue;
+    if(busy[p]||!pend[p])continue;
     const c=p.split('/')[0];if(!ready[c]&&c!='map')continue;
     const v=pend[p],j=JSON.stringify(v);busy[p]=1;
     try{await db.doc(p).set(v);if(JSON.stringify(pend[p])==j){delete pend[p];ls.set('pend',pend)}mode='on'}
@@ -512,7 +514,7 @@ function sub(c){
   subs[c]=db.collection(c).onSnapshot(s=>{
     const first=!ready[c];if(first&&s.metadata.fromCache)return;
     clearTimeout(t);const n={};
-    s.docs.forEach(x=>{n[x.id]=JSON.parse(JSON.stringify(x.data()))});
+    s.docs.forEach(x=>{n[x.id]=JSON.parse(JSON.stringify(x.data()||{items:[]}))});
     for(const p in pend){const[a,b]=p.split('/');if(a==c)n[b]=pend[p]}
     for(const d in n)n[d].items??=[];
     const same=!first&&JSON.stringify(n)==JSON.stringify(D[c]);
@@ -579,8 +581,8 @@ const lines=(l,v)=>v?`<div class="wl"><span>${l}</span><div>${v}</div></div>`:''
 const cntOf=(L,k)=>tally(L.map(i=>lab(i[k])).filter(Boolean)).map(([a,n])=>`${esc(a)} ${n}`).join(', ');
 const trainHtml=t=>t?train(t).map(r=>`<b>${esc(trN(r))}</b> ${rich(TRS[trN(r)]||'')}`).join('<br>'):'';
 /* 수학·과학·사회 세어 보기 */
-function weekInfo(end){
-  const A=range(0,end),B=range(1,end),L=flat().filter(i=>i.d>=A.a&&i.d<=A.z),P=flat().filter(i=>i.d>=B.a&&i.d<=B.z),ws=x=>new Set(x.filter(i=>i.rw&&!i.d28).map(i=>lab(i.name))),re=ws(L),pr=ws(P),top=A.tags[0]?.[0],m=Object.values(labels()).filter(x=>x.at.length>2&&!x.p&&x.at.at(-1)[0]<=A.z).sort((a,b)=>b.at.length-a.at.length),pk=tally([...L.filter(i=>/^(q|mv)$/.test(i.kind)).flatMap(i=>packOf(i.pack)),...hardWeek(coll()[0]+'h',A).pk.flatMap(([x,n])=>Array(n).fill(x))]),v=tally(L.filter(i=>i.re).map(i=>lab(i.name))),gy=L.filter(i=>i.kind=='q'||(i.ntags||[]).includes('계'));
+function weekInfo(end,raw){
+  const A=range(0,end,raw),B=range(1,end,raw),L=flat().filter(i=>i.d>=A.a&&i.d<=A.z),P=flat().filter(i=>i.d>=B.a&&i.d<=B.z),ws=x=>new Set(x.filter(i=>i.rw&&!i.d28).map(i=>lab(i.name))),re=ws(L),pr=ws(P),top=A.tags[0]?.[0],m=Object.values(labels()).filter(x=>x.at.length>2&&!x.p&&x.at.at(-1)[0]<=A.z).sort((a,b)=>b.at.length-a.at.length),pk=tally([...L.filter(i=>/^(q|mv)$/.test(i.kind)).flatMap(i=>packOf(i.pack)),...hardWeek(coll()[0]+'h',A).pk.flatMap(([x,n])=>Array(n).fill(x))]),v=tally(L.filter(i=>i.re).map(i=>lab(i.name))),gy=L.filter(i=>i.kind=='q'||(i.ntags||[]).includes('계'));
   return lines('1위 태그',top&&rich(`{${top}} ${CURE[top]||''}`))+lines('계산 실수 유형',cntOf(gy,'gye')&&cntOf(gy,'gye')+'. 1위 하나에만 교정')+lines('재위반',v.map(([k,n])=>`[${esc(k)}] ${n}회`).join(', '))+lines('백지 실패한 교정',[...re].map(k=>`[${esc(k)}]${pr.has(k)?' <b>2주째 → 다시 설계</b>':''}`).join(', '))+lines('가장 많은 포장',pk[0]&&tc(pk[0][0])+' '+pk[0][1])+lines('원리 정리할 차례',m.length&&`${m.slice(0,4).map(x=>`[${esc(x.k)}] ${x.at.length}번`).join(', ')}`)+lines('얹는 훈련',trainHtml(top))}
 /* 국어 주간 점검 */
 function krInfo(end){
@@ -688,6 +690,7 @@ function field(it,f){
   if(f.t=='corr'){const X=exCorr(it),kc=nb=='kd'?'kc2 kc3 kc4':nb=='ed'?'ec1':nb[0]=='o'?'oc1 oc2':'mc1 mc2';return`<div class="corr">${fld(it,ln('name',(f.l||'교정')+' [이름]',{ph:X[0],big:1}),4)}<div class="tags w2" style="justify-content:flex-end;align-self:end"><button class="tg" data-tog="re" aria-pressed="${!!it.re}">재위반</button></div><div class="f" data-live="name">${(x=>x&&`<p class="nb">${x}</p>`)(corrNote(it))}</div>${fld(it,tx('sig','신호: 눈에 보이는 것',{h:1,ph:X[1]}),3)}${fld(it,tx('act','행동: 연필 자국이 남는 것',{h:1,ph:X[2]}),3)}<div class="f">${bt(kc,'교정 쓰는 법과 예시')}</div></div>`}
   if(f.t=='gr')return`<div class="f ${f.h?'h':''}">${fld({...it,gt:gw(it)},ln('gt',f.l,{ph:f.ph}))}<div data-live="gt"></div></div>`;
   if(f.t=='mark')return`<div class="mark f h2" data-mark style="display:grid;gap:8px">${cover?`<div class="sent">${esc(it.sent)}</div>`:sentence(it)}</div>`;
+  if(f.t=='due'&&it.mv)return`<div class="more"><span class="badge">${md(it.mv.d)}로 옮김</span></div>`;
   if(f.t=='due')return`<div class="more" style="align-items:center"><small style="color:var(--mut);font-size:15px">다시 해석할 날 ${md(due(date))} (금)</small><button data-tog="done" aria-pressed="${!!it.done}">${it.done?'✓ 다시 해석했어요':'다시 해석하면 누르기'}</button></div>`;
   if(f.t=='auto'&&nb=='ed'){const a=engWeek(range(0,date)),b=engWeek(range(1,date));return`<div class="f sum"><span>${md(a.a)} 일 ~ ${md(a.z)} 토 (괄호는 지난주)</span>아침 통과율 ${pc(a.p1)} (${pc(b.p1)}) · 7일 통과율 ${pc(a.p7)} (${pc(b.p7)}) · 졸업 ${a.grad}개<br>지문당 밑줄 ${a.ul} (${b.ul}) · 태그 ${tcN(a.tags)||'없음'}${(x=>x&&lines('2주 연속이라 고칠 것',x))(engFix(a,b))}${bt('en2','숫자를 보고 고치는 법')}</div>`}
   if(f.t=='auto'&&NB[nb].g){const a=range(0,date);return`<div class="f sum"><span>${md(a.a)} 일 ~ ${md(a.z)} 토</span>태그 ${tcN(a.tags)||'없음'}${weekInfo(date)}${bt(WS[nb][0]+' '+(nb[0]=='o'?'ow3':'mw3'),'세어 보기 기준')}</div>`}
@@ -729,9 +732,9 @@ function list(){
 }
 /* DAILY: 날짜가 되어 돌아온 것을 과목과 항목마다 따로. 할 것이 없는 항목은 꺼진 모양으로 남긴다 */
 const TODO=['mr','sr','or','ew','es','ed','mf','sf','of','kd','mi','si','oi','mc','sc','oc'];
-function todo(){const t=now(),L=['mr','sr','or'].map(c=>[c,'다시 풀기',redoL(c).length]).concat(['mf','sf','of'].map(c=>[c,'속도 훈련',(x=>x.done?0:x.A.length+x.L.length)(spd(c))]),wd(t)=='일'?['kd','mi','si','oi'].map(c=>[c,'28일 뒤 확인',D.map?.done?.[c]==t?0:(x=>x.N.length+x.C.length)(k28(c)),1]):[]),P=ready.ew?plan():[],W=(l,n)=>L.push(['ew','단어 '+l,n]),y=P.filter(x=>x.i==1);
+function todo(){const t=now(),L=['mr','sr','or'].map(c=>[c,'다시 풀기',redoL(c).length]).concat(['mf','sf','of'].map(c=>[c,'속도 훈련',(x=>x.done?0:x.A.length+x.L.length)(spd(c))]),['kd','mi','si','oi'].filter(c=>k28On(NB[c].s)).map(c=>[c,'28일 뒤 확인',k28Ok(c)?0:(x=>x.N.length+x.C.length)(k28(c)),1]).filter(x=>x[2]||wd(t)=='일')),P=ready.ew?plan():[],W=(l,n)=>L.push(['ew','단어 '+l,n]),y=P.filter(x=>x.i==1);
   if(y.length)y.forEach(x=>W(x.l=='어제'?x.l:md(x.d),x.n));else W('어제',0);W('7일 전',P.find(x=>x.i==2)?.n||0);W('28일 전',P.find(x=>x.i==3)?.n||0);W('하루 끝',wleft(t,0).length);
-  L.push(['es','문장 다시 해석',flat('es').filter(i=>i.kind=='b'&&S(i.sent)&&!i.done&&due(i.d)<=t).length,1]);
+  L.push(['es','문장 다시 해석',flat('es').filter(i=>i.kind=='b'&&S(i.sent)&&!i.done&&!i.mv&&due(i.d)<=t).length,1]);
   const h=$('#todo');h.hidden=!!chk;h.innerHTML='<span>DAILY</span>'+L.map(([k,l,n,z])=>`<button type="button" data-todo="${k}" ${z?'data-tl':''} ${n?'':'disabled'}><i style="background:${COL[NB[k].s][0]}"></i>${NB[k].s} ${l}<b>${n}</b></button>`).join('')}
 function side(){
   todo();
@@ -772,7 +775,7 @@ function add(kind,extra={},at){
 /* ---------- 날짜 머리 칸, 위쪽 상자 ---------- */
 const pc=v=>v==null?'–':Math.round(v*100)+'%';
 const RD={mr:9,sr:10,or:11};
-const rd=(c,d)=>D[c]?.[d]?.rd||plus(d,wd(d)=='토'&&mkOn(c,D[c]?.[d])?RD[c]:7);
+const rd=(c,d)=>D[c]?.[d]?.rd||plus(d,wd(d)=='토'&&mkDay(c,d)?RD[c]:7);
 const auto=(c,d)=>{const n=(D[c]?.[d]?.items||[]).filter(i=>!i.from),q=v=>n.filter(i=>i.s?.[0]==v).length;return{x:q('✕')+(D[c[0]+'i']?.[d]?.gae||0),t:q('△')}};
 /* 전에 직접 적은 개수가 있으면 큰 쪽을 쓴다 */
 const cx=(c,d)=>{const p=D[c]?.[d]||{},u=auto(c,d);return{x:Math.max(+p.x||0,u.x),t:Math.max(+p.t||0,u.t)}};
@@ -813,8 +816,8 @@ function resLine(it){
 /* 오늘 날짜로 옮긴다. 되돌리기는 옮긴 것까지 지운다 */
 function move(c,d,it,s,extra={}){const t=now(),n={id:uid(),kind:'q',t:Date.now(),...posOf(it),s,from:{d,id:it.id},...(it.solved?{solved:1}:{}),...extra};have(c,t).items.push(n);it.mv={d:t,id:n.id};touch(c,t)}
 function unmove(c,it){const m=it.mv;if(m&&D[c][m.d]){D[c][m.d].items=D[c][m.d].items.filter(x=>x.id!=m.id);touch(c,m.d)}}
-function change(c,d,id,fn){const a=D[c][d].items,i=a.findIndex(x=>x.id==id),old=JSON.parse(JSON.stringify(a[i])),msg=fn(a[i]);touch(c,d);
-  undo=()=>{const b=D[c][d].items,j=b.findIndex(x=>x.id==id);if(b[j].mv&&!old.mv)unmove(c,b[j]);b[j]=old;touch(c,d);render()};toast(msg,'되돌리기');render()}
+function change(c,d,id,fn){const a=D[c][d].items,i=a.findIndex(x=>x.id==id),old=JSON.parse(JSON.stringify(a[i])),om=old.mv,ob=JSON.stringify(om&&D[c][om.d]?.items),msg=fn(a[i]);touch(c,d);
+  undo=()=>{const b=D[c][d].items,j=b.findIndex(x=>x.id==id);if(b[j].mv&&!om)unmove(c,b[j]);if(om&&!b[j].mv&&ob){D[c][om.d].items=JSON.parse(ob);touch(c,om.d)}b[j]=old;touch(c,d);render()};toast(msg,'되돌리기');render()}
 function result(d,id,v){const c=coll();change(c,d,id,it=>{
   const s=[...it.s,v],z=s.filter(x=>x!='(✕)'),run=n=>z.length>=n&&z.slice(-n).every(x=>x==v);it.r=v;it.rt=now();
   if(v=='○')return'○ 통과. 일요일에 발상만 한 번 더.';
@@ -848,8 +851,8 @@ function wmark(d,id,i,v){
   if(fail&&!it.mv){const t=i==4?plus(now(),1):now(),n={id:uid(),kind:'v',t:Date.now(),w:it.w,m:it.m||'',from:{d,id}};have('ew',t).items.push(n);it.mv={d:t,id:n.id,i};touch('ew',t)}
   touch('ew',d);
 }
-function plan(){const t=now(),P=Object.keys(D.ew||{}).filter(d=>d<t&&D.ew[d].items.some(x=>x.w)).sort(),r=P.at(-1),o=[];
-  if(r)(r<plus(t,-3)?P.slice(-4).reverse():[r]).forEach(d=>o.push([d,1,d==plus(t,-1)?'어제':d==r?'가장 최근':'최근']));o.push([plus(t,-7),2,'7일 전'],[plus(t,-28),3,'28일 전']);
+function plan(){const t=now(),P=Object.keys(D.ew||{}).filter(d=>d<t&&D.ew[d].items.some(x=>x.w)).sort(),r=P.at(-1),o=[],gap=r&&r<plus(t,-3);
+  if(r)(gap?P.slice(-4).reverse():[r]).forEach(d=>o.push([d,1,d==plus(t,-1)?'어제':d==r?'가장 최근':'최근']));if(!gap)o.push([plus(t,-7),2,'7일 전'],[plus(t,-28),3,'28일 전']);
   return o.filter(([d,i])=>i<2||!o.some(([e,j])=>e==d&&j==1&&wleft(d,1).length)).map(([d,i,l])=>({d,i,l,n:wleft(d,i).length})).filter(x=>x.n)}
 const grads=()=>flat('ew').filter(x=>x.c?.[3]=='○'&&!x.mv);
 function checks(){
@@ -897,12 +900,12 @@ function measure(s,a,z){
   const days=new Set(Object.values(NB).filter(v=>v.s==s).flatMap(v=>Object.keys(D[v.c]||{}).filter(d=>d>=a&&d<=z&&D[v.c][d].items?.length))).size;
   return{m,tags:tally(tags),n,x,days}}
 /* 느림 비율: 느림을 적기 시작한 날부터. 새로 푼 문제에서 모의고사 날, 고난도, 실행 훈련 성공을 뺀다 */
-function slowRate(p,a,z){const F=firstSlow(p),R=p+'r';if(!F||z<F)return null;if(a<F)a=F;let n=0;for(const d in D[R]||{})if(d>=a&&d<=z&&!mkOn(R,D[R][d]))n+=+D[R][d].n||0;
+function slowRate(p,a,z){const F=firstSlow(p),R=p+'r';if(!F||z<F)return null;if(a<F)a=F;let n=0;for(const d in D[R]||{})if(d>=a&&d<=z&&!mkDay(R,d))n+=+D[R][d].n||0;
   n-=flat(p+'h').filter(i=>i.kind=='q'&&i.d>=a&&i.d<=z).length+flat(p+'f').flatMap(i=>i.ok||[]).filter(d=>d&&d>=a&&d<=z).length;const w=slow(p+'f',a,z);return n>0?Math.min(1,(w.a+w.e)/n):null}
 const hardM=(c,R)=>{const h=hardWeek(c,R);return[{l:'고난도: 적은 문제',v:h.n},{l:'고난도: 처음 ○ 비율',v:h.o,p:1}]};
 const inNb=(k,f)=>{const o=nb;nb=k;try{return f()}finally{nb=o}};
 /* 주간 통계 아래에 붙는 안내. 국어는 주간 점검에서 끊어 세므로 이번 주에만 보인다 */
-function wkBox(s){if(per!='w')return'';const[a,z]=span2('w',at),i=KEY[s]&&KEY[s]+'i',t=i?inNb(i,()=>weekInfo(z))+lines('다음 주 의식 교정',esc(aimT(KEY[s],plus(a,7))))+lines('다음 단계',a>=plus(sun(now()),-7)&&stage(KEY[s])):s=='국어'&&a==sun(now())?inNb('kd',()=>krInfo(Infinity)):'';return t?`<h2>주간 점검에서 볼 것</h2>${s=='국어'?'<p>지난 주간 점검 뒤로</p>':''}<div class="sum">${t}</div>`:''}
+function wkBox(s){if(per!='w')return'';const[a,z]=span2('w',at),i=KEY[s]&&KEY[s]+'i',t=i?inNb(i,()=>weekInfo(z,1))+lines('다음 주 의식 교정',esc(aimT(KEY[s],plus(a,7))))+lines('다음 단계',a>=plus(sun(now()),-7)&&stage(KEY[s])):s=='국어'&&a==sun(now())?inNb('kd',()=>krInfo(Infinity)):'';return t?`<h2>주간 점검에서 볼 것</h2>${s=='국어'?'<p>지난 주간 점검 뒤로</p>':''}<div class="sum">${t}</div>`:''}
 const fmt=q=>q.v==null?'–':q.p?pc(q.v):q.f?q.v.toFixed(1):q.v;
 function stats(){
   const s=NB[nb].s,cnt8={d:7,w:8,m:6}[per],A=Array.from({length:cnt8},(_,i)=>shift(per,at,i-cnt8+1)),S=A.map(d=>measure(s,...span2(per,d))),cur=S.at(-1),prev=S.at(-2),k=pick[s]??0,q=cur.m[k],V=S.map(o=>o.m[k]),mx=q.p?1:Math.max(1,...V.map(v=>v.v||0)),nx=shift(per,at,1);
@@ -919,9 +922,9 @@ function statText(a,z){const len=Math.round((pd(z)-pd(a))/864e5)+1,p=len==1?'d':
 /* ---------- 주간 점검: 맨 위 단추에서 과목을 골라 시작한다. 이번 주(일~토)에 적은 것이 있으면 그것을 연다 ---------- */
 const WK={국어:'kd',수학:'mi',영어:'ed',과학:'si',사회:'oi'};
 const wkOf=s=>{const L=flat(WK[s]).filter(i=>i.kind=='w'&&i.d<=now());return{cur:L.filter(i=>i.d>=sun(now())).at(-1),last:L.at(-1)}};
-/* 일요일에, 지난주에 적은 것이 있는데 아직 점검하지 않은 과목이 있으면 점을 띄운다 */
-const wkDue=()=>wd(now())=='일'&&Object.keys(WK).some(s=>!wkOf(s).cur&&Object.values(NB).some(v=>v.s==s&&Object.keys(D[v.c]||{}).some(d=>d>=plus(now(),-7)&&d<now()&&D[v.c][d].items?.length)));
-function wkOpen(){$('#pickT').textContent='주간 점검';$('#pickB').innerHTML=`<p>일요일마다 과목별로 한 번이에요.</p><div class="pg">${Object.keys(WK).map(s=>{const{cur,last}=wkOf(s),ok=ready[WK[s]];return`<button type="button" class="po" data-wk="${s}" ${ok?'':'disabled'}><i class="wkd" style="background:${COL[s][0]}"></i><span><b>${s}</b><small>${!ok?'불러오는 중':cur?`${md(cur.d)} ${wd(cur.d)}에 적었어요`:last?`지난번 ${md(last.d)} ${wd(last.d)}`:'아직 한 적 없어요'}</small></span><u>${cur?'✓':'시작'}</u></button>`}).join('')}</div>`;$('#pickModal').hidden=false}
+/* 지난주에 적은 것이 있는데 이번 주에 아직 점검하지 않은 과목이 있으면 점을 띄운다. 일요일을 빠뜨려도 할 때까지 남는다 */
+const wkDue=()=>Object.keys(WK).some(s=>!wkOf(s).cur&&wrote(s,plus(sun(now()),-7),plus(sun(now()),-1)));
+function wkOpen(){$('#pickT').textContent='주간 점검';$('#pickB').innerHTML=`<p>일요일마다 과목별로 한 번이에요. 빠뜨렸으면 다음에 공부하는 날 먼저 해요.</p><div class="pg">${Object.keys(WK).map(s=>{const{cur,last}=wkOf(s),ok=ready[WK[s]];return`<button type="button" class="po" data-wk="${s}" ${ok?'':'disabled'}><i class="wkd" style="background:${COL[s][0]}"></i><span><b>${s}</b><small>${!ok?'불러오는 중':cur?`${md(cur.d)} ${wd(cur.d)}에 적었어요`:last?`지난번 ${md(last.d)} ${wd(last.d)}`:'아직 한 적 없어요'}</small></span><u>${cur?'✓':'시작'}</u></button>`}).join('')}</div>`;$('#pickModal').hidden=false}
 /* 접혀 있거나 다른 페이지에 있어도 펴서 보여 준다 */
 function openRow(id){foldKey();cur=id;op={};pg=null;list()}
 function wkGo(s){const{cur}=wkOf(s);$('#pickModal').hidden=true;look=false;date=cur?.d||now();const m=ls.get('last')||{};m[s]=WK[s];ls.set('last',m);setNb(WK[s]);if(cur){openRow(cur.id)}else add('w');$(`[data-id="${cur?.id||items().at(-1).id}"]`)?.scrollIntoView({block:'start'})}
@@ -946,7 +949,13 @@ function bookAdd(){const v=$('#bookI').value.trim(),s=NB[nb].s;if(!v)return $('#
 const byBook=L=>{const G=[];for(const i of L){const k=bn(i)?i.bk:hasPos(NB[nb],i.kind)?'':'~';let g=G.find(x=>x.k==k);if(!g)G.push(g={k,L:[]});g.L.push(i)}return G.sort((a,b)=>(a.k=='~')-(b.k=='~'))};
 /* ---------- 주간 의식 태그: 일요일마다 지난주(일~토) 태그를 세어 1·2·3순위를 고른다. 직접 고치면 그 주는 고친 대로 ---------- */
 const readT=v=>[...new Set([...S(v)])].filter(t=>[...T.kd].some(([n,g])=>n!='따로'&&g.includes(t))&&!'어법시실'.includes(t)).slice(0,3);
-const nextW=d=>wd(d)=='일'?d:plus(sun(d),7);
+/* 그 주(일~토)에 이 과목을 적은 날이 있는지 */
+const wrote=(s,a,z)=>Object.values(NB).some(v=>v.s==s&&Object.keys(D[v.c]||{}).some(d=>d>=a&&d<=z&&D[v.c][d].items?.length));
+/* 일요일 점검을 빠뜨리고 평일에 하는 점검이면 지난주를 센다. 이번 주에 이미 점검했으면 이번 주 */
+const late=(s,d)=>wd(d)!='일'&&!flat(WK[s]).some(i=>i.kind=='w'&&i.d>=sun(d)&&i.d<d)&&wrote(s,plus(sun(d),-7),plus(sun(d),-1));
+const nextW=(d,s=NB[nb].s)=>wd(d)=='일'?d:late(s,d)?sun(d):plus(sun(d),7);
+/* 일요일에 적은 것이 없으면 그 주에 처음 공부하는 날 28일 뒤 확인을 띄운다 */
+const k28On=s=>wd(now())=='일'||!wrote(s,sun(now()),plus(now(),-1)),k28Ok=c=>(D.map?.done?.[c]||'')>=sun(now());
 /* 처음 기호가 ✕였는지: 가져온 풀이 기록 문항이나, 같은 날 같은 위치의 문항에서 */
 const wasX=i=>{const k=(D.kr?.[i.d]?.items||[]).find(x=>i.rid?x.id==i.rid:S(i.loc)&&S(x.loc)==S(i.loc)&&(x.bk||'')==(i.bk||''));return k?.s?.[0]=='✕'};
 /* 개수가 같으면 공동 순위. 동률 때문에 세 개를 넘을 때만 ✕ 문항이 많은 태그, 그다음 가장 최근에 틀린 태그를 남긴다 */
@@ -958,7 +967,7 @@ function focAuto(W){const a=plus(W,-7),K=flat('kd'),L=K.filter(i=>i.d>=a&&i.d<W)
 const focA=W=>{const i=focAuto(W);return{v:i.map(x=>x.t),i}};
 function focus(W){const m=D.map?.focus?.[W];if(Array.isArray(m))return{v:m,me:1};if(m=='auto')return focA(W);
   for(let k=6;k>=0;k--){const v=readT(D.kr?.[plus(W,k)]?.tag);if(v.length)return{v,me:1}}
-  const o=flat('kd').filter(i=>i.kind=='w'&&readT(i.next).length&&nextW(i.d)==W).at(-1);if(o)return{v:readT(o.next),me:1};
+  const o=flat('kd').filter(i=>i.kind=='w'&&readT(i.next).length&&nextW(i.d,'국어')==W).at(-1);if(o)return{v:readT(o.next),me:1};
   return focA(W)}
 const rankL=(F,k)=>{const i=F.i?.[k];return i?`${i.tie?'공동 ':''}${i.k}순위`:`${k+1}순위`},focT=W=>{const F=focus(W);return F.v.map((t,k)=>`${rankL(F,k)} ${t}`).join(', ')};
 function focBox(W){const F=focus(W),c=sun(now()),N=W==c?focus(plus(W,7)).v:[];
@@ -995,7 +1004,7 @@ const slow=(c,a,z)=>{const o={a:0,e:0,L:[]};for(const i of flat(c))if(i.d>=a&&i.
 const firstSlow=p=>[flat(p+'f')[0]?.d,...Object.keys(D[p+'r']||{}).filter(d=>+D[p+'r'][d].s1||+D[p+'r'][d].s2)].filter(Boolean).sort()[0];
 function spd(c){const t=now(),w=sun(t),R=c[0]+'r',P=slow(c,plus(w,-7),plus(w,-1)),F=firstSlow(c[0]),k=P.a||P.e?(P.e>P.a?'e':'a'):F&&F<w?'':'a',m=D.map?.spd?.[c]||{},o={k,P,A:[],L:[],done:m.done==t,g:m.g||{}};
   if(!F)return{...o,off:1};
-  o.rest=wd(t)=='일'?'일요일은 속도 훈련을 쉬어요':near(7)?'수능 마지막 주에는 속도 훈련을 멈춰요':wd(t)=='토'&&mkOn(R,D[R]?.[t])?'모의고사가 있는 날은 속도 훈련을 쉬어요':!k?'이번 주는 속도 훈련을 쉬어요. 지난주에 느린 문제가 없었어요':'';
+  o.rest=wd(t)=='일'?'일요일은 속도 훈련을 쉬어요':near(7)?'수능 마지막 주에는 속도 훈련을 멈춰요':wd(t)=='토'&&mkDay(R,t)?'모의고사가 있는 날은 속도 훈련을 쉬어요':!k?'이번 주는 속도 훈련을 쉬어요. 지난주에 느린 문제가 없었어요':'';
   if(o.rest)return o;
   if(k=='e')o.L=P.L.filter(i=>i.kind=='e'&&!(i.ok?.[0]&&i.ok[1])&&!i.ok?.includes(t)).map(i=>[i.d,i]);
   else{const d=plus(t,-28);o.A=(o.g[plus(t,-1)]||[]).map(([d,id])=>[d,(D[R]?.[d]?.items||[]).find(i=>i.id==id)]).filter(x=>x[1]);o.L=(D[R]?.[d]?.items||[]).filter(i=>(i.r||i.s?.at(-1))=='○').map(i=>[d,i])}
@@ -1022,11 +1031,11 @@ function stage(p){const t=now(),F=firstSlow(p);if(t>=plus(EX,-21))return'';
   if(!F){const R=[1,2,3].map(b=>recWeek({a:plus(sun(t),-7*b),z:plus(sun(t),6-7*b)},p+'r'));return R.every(x=>x.n>=20)&&R[0].r<R[1].r&&R[1].r<R[2].r?`✕ 비율이 2주 내리 줄었어요 (${R.map(x=>pc(x.r)).reverse().join(', ')}). 공부 시간을 줄이지 않았다면 속도 훈련을 시작할 때예요. 느린 문제부터 속도 기록에 적어요.`:''}
   return F<=plus(t,-14)&&!flat(p+'h').length?'속도 훈련을 시작한 지 2주가 지났어요. 고난도 노트를 시작할 때예요.':''}
 /* ---------- 28일 뒤 확인: 일요일마다 28일 전 일요일부터 그 주 토요일까지 적은 교정과 개념 ---------- */
-function k28(c){const a=plus(now(),-28),z=plus(a,6),m={};if(c!='kd')for(const i of flat(c[0]+'c'))if(i.d>=a&&i.d<=z&&lab(i.name))m[lab(i.name)]=i;return{N:names(c).filter(n=>n.d>=a&&n.d<=z),C:Object.values(m)}}
+function k28(c){const a=plus(sun(now()),-28),z=plus(a,6),m={};if(c!='kd')for(const i of flat(c[0]+'c'))if(i.d>=a&&i.d<=z&&lab(i.name))m[lab(i.name)]=i;return{N:names(c).filter(n=>n.d>=a&&n.d<=z),C:Object.values(m)}}
 let kL=[];
-function k28Box(){if(wd(now())!='일'||!/^kd$|i$/.test(nb))return'';const c=coll(),t=now(),x=k28(c),n=x.N.length+x.C.length;if(!n)return'';kL=[];
+function k28Box(){if(!/^kd$|i$/.test(nb)||!k28On(NB[nb].s))return'';const c=coll(),t=now(),x=k28(c),n=x.N.length+x.C.length;if(!n)return'';kL=[];
   const has=(q,k)=>(D[q]?.[t]?.items||[]).some(i=>lab(i.name)==k&&(q==c?i.d28:1)),row=(k,q,o,sub)=>{const j=kL.push([q,k,o])-1;return`<div class="du k28"><button class="li" data-open><b>${q==c?`[${esc(k)}]`:esc(k)}</b>${sub}</button><span class="rs">${has(q,k)?'<small>오늘로 옮김</small>':near(7)?'':`<button class="tg" data-k8="${j}">못 떠올림</button>`}</span></div>`};
-  return`<h2>28일 뒤 확인 (5분)</h2><p>이름만 보고 떠올려요. 5분이 지나면 남은 이름은 건너뛰어요.</p>${x.N.map(o=>row(o.k,c,o,`<p hidden>${esc(o.sig||'')} → ${esc(o.act||'')}</p>`)).join('')}${x.C.map(o=>row(lab(o.name),c[0]+'c',o,`<small>${esc(o.unit||'')}</small><p hidden>개념 설명 노트에서 확인해요.</p>`)).join('')}<div class="pills" style="margin-top:12px"><button class="pill" data-kd aria-pressed="${D.map?.done?.[c]==t}">${D.map?.done?.[c]==t?'✓ 28일 뒤 확인 끝':'확인 끝내기'}</button></div>`}
+  return`<h2>28일 뒤 확인 (5분)</h2><p>이름만 보고 떠올려요. 5분이 지나면 남은 이름은 건너뛰어요.</p>${x.N.map(o=>row(o.k,c,o,`<p hidden>${esc(o.sig||'')} → ${esc(o.act||'')}</p>`)).join('')}${x.C.map(o=>row(lab(o.name),c[0]+'c',o,`<small>${esc(o.unit||'')}</small><p hidden>개념 설명 노트에서 확인해요.</p>`)).join('')}<div class="pills" style="margin-top:12px"><button class="pill" data-kd aria-pressed="${k28Ok(c)}">${k28Ok(c)?'✓ 28일 뒤 확인 끝':'확인 끝내기'}</button></div>`}
 /* 못 떠올린 것은 오늘 날짜로. 교정에는 28일 표시를 붙여 다시 적힌 교정에서 뺀다 */
 function k28Miss(j){const[q,k,o]=kL[j],t=now(),n={id:uid(),t:Date.now(),name:k};let msg='오늘 날짜로 옮겼어요.';
   if(/c$/.test(q)){n.kind='i';if(o.unit)n.unit=o.unit;n.n=(o.n||0)+1;if(n.n>=5){delete n.n;msg='5번째예요. 처음부터 다시 공부해 새로 적어요.'}}
@@ -1037,7 +1046,7 @@ function aimAuto(p,W){const a=plus(W,-7),A=flat(p+'i').filter(i=>i.d<W&&i.kind!=
   for(const i of A){const k=lab(i.name);if(!k)continue;const x=m[k]??={k,d0:i.d,T:new Set(),v:0,n:0};tg(i).forEach(t=>x.T.add(t));x.d=i.d;if(i.d>=a){x.n++;if(i.re)x.v++}}
   const gy=tally(L.filter(i=>cnt(i).includes('계')).map(i=>lab(i.gye)).filter(Boolean))[0]?.[0]||'',cg=gy&&lab(A.filter(i=>lab(i.name)&&lab(i.gye)==gy).at(-1)?.name)||'',H=Object.values(m).filter(x=>x.k!=cg&&x.n&&(x.v||x.d0>=a)&&(x.T.has('해')||p=='o'&&x.T.has('근'))).sort((x,y)=>y.v-x.v||y.n-x.n||(y.d>x.d?1:-1))[0];
   return{cg,ch:H?.k||'',gy,v:H?.v||0}}
-function aims(p,W){const u=aimAuto(p,W),me=D.map?.aims?.[p+W],w=me||flat(p+'i').filter(i=>i.kind=='w'&&nextW(i.d)==W&&(S(i.cg)||S(i.ch))).at(-1);
+function aims(p,W){const u=aimAuto(p,W),me=D.map?.aims?.[p+W],w=me||flat(p+'i').filter(i=>i.kind=='w'&&nextW(i.d,{m:'수학',s:'과학',o:'사회'}[p])==W&&(S(i.cg)||S(i.ch))).at(-1);
   if(me)return{...u,cg:S(me.cg),ch:S(me.ch),me:1};return{...u,cg:S(w?.cg)||u.cg,ch:S(w?.ch)||u.ch}}
 const aimT=(p,W)=>{const v=aims(p,W);return[v.cg,v.ch].filter(Boolean).map(k=>`[${k}]`).join(', ')};
 function aimBox(W){const p=nb[0],v=aims(p,W),u=aimAuto(p,W),need=v.gy&&!v.cg;if(!v.cg&&!v.ch&&!need&&!v.me)return'';const b=(k,y)=>k?`<button type="button" class="pill" data-am="${W}">[${esc(k)}]${y?`<small>${esc(y)}</small>`:''}</button>`:'';
@@ -1090,7 +1099,9 @@ function carry(it,only){
   if(nb=='kd'&&it.kind!='p'&&it.kind!='w')n.kind='re';
   if(NB[nb].g||nb=='ed'){if(only||it.kind=='c'){n.kind='c';n.rw=1;for(const k of['label','idea','tags','ntags','gye','gk','pack',...PK5])delete n[k]}else if(it.kind=='q')n.kind='mv'}
   if(/^[mso]c$/.test(nb)||(NB[nb].g&&(it.kind=='a'||it.kind=='p'))){n.n=(it.n||0)+1;if(n.n>=5){delete n.n;msg='5번째예요. 처음부터 다시 공부해 새로 적어요.'}}
-  D[c][t]??={items:[]};D[c][t].items.push(n);touch(c,t);undo=()=>{D[c][t].items=D[c][t].items.filter(x=>x.id!=n.id);touch(c,t);render()};
+  const d=date,b=nb=='es'&&it.kind=='b'&&d<t;delete n.mv;
+  D[c][t]??={items:[]};D[c][t].items.push(n);touch(c,t);if(b){it.mv={d:t,id:n.id};touch(c,d)}
+  undo=()=>{D[c][t].items=D[c][t].items.filter(x=>x.id!=n.id);touch(c,t);if(b){const o=D[c][d].items.find(x=>x.id==it.id);if(o){delete o.mv;touch(c,d)}}render()};
   toast(msg,'되돌리기');render();
 }
 let tt;function toast(m,b){$('#toast').innerHTML=`<span>${esc(m)}</span>${b?`<button>${b}</button>`:''}`;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,2700)}
@@ -1116,7 +1127,7 @@ function weekly(end=Infinity,back=0){
   const nm=nb=='kd'?names().filter(n=>n.t>from&&n.t<=to).length:0;
   return{tags:tally(a.flatMap(cnt)),re:a.filter(i=>i.kind=='re'&&!i.d28).length,vio:a.filter(i=>i.re).length,nw:nm};
 }
-function range(back,at=now()){const a=plus(sun(at),-7*back-(pd(at).getDay()==0?7:0)),z=plus(a,6);const c=coll(),t=flat().filter(i=>i.d>=a&&i.d<=z).flatMap(cnt);for(const d in D[c])if(d>=a&&d<=z)for(let i=0;i<(D[c][d].gae||0);i++)t.push('개');return{a,z,tags:tally(t)}}
+function range(back,at=now(),raw){const a=plus(sun(at),-7*back-(wd(at)=='일'||!raw&&late(NB[nb].s,at)?7:0)),z=plus(a,6);const c=coll(),t=flat().filter(i=>i.d>=a&&i.d<=z).flatMap(cnt);for(const d in D[c])if(d>=a&&d<=z)for(let i=0;i<(D[c][d].gae||0);i++)t.push('개');return{a,z,tags:tally(t)}}
 function bars(cur,prev,pn='지난주'){
   if(!cur.length)return`<p style="color:var(--ink)">아직 적은 태그가 없어요.${prev.length?` ${pn}: `+tcN(prev):''}</p>`;const mx=cur[0][1],p=Object.fromEntries(prev);
   return`<div class="bars">${cur.map(([t,n])=>`<span title="${TN[t]}">${tc(t)}</span><i style="width:${n/mx*100}%"></i><span>${n} <small>${pn} ${p[t]||0}</small></span>`).join('')}</div>`;
@@ -1143,7 +1154,7 @@ function all(){
   if(nb=='kd'||N.g||nb=='ed'){
     const g={};names().forEach(n=>(g[sun(n.d)]??=[]).push(n));const S=plus(sun(plus(now(),6)),-28);
     h+=`<h2>교정 이름 목록</h2><p>떠올린 뒤 눌러서 확인해요.</p>${Object.keys(g).sort().reverse().map(w=>`<div class="wk">${md(w)} 일 ~ ${md(plus(w,6))} 토${w==S&&nb!='ed'?` <span class="now">${pd(now()).getDay()==0?'오늘':'이번 일요일'} 28일 뒤 확인</span>`:''}</div>${g[w].map(n=>`<button class="li" data-open><b>[${esc(n.k)}]</b>${n.vio?`<small>재위반 ${n.vio}</small>`:''}${n.re?`<small>백지 실패 ${n.re}</small>`:''}<p hidden>${esc(n.sig||'')} → ${esc(n.act||'')}</p></button>`).join('')}`).join('')||'<p>아직 없어요.</p>'}`}
-  if(nb=='es'){const b=flat().filter(i=>i.kind=='b'),o=b.filter(i=>!i.done&&i.sent),t=tally(b.map(gw).filter(Boolean));
+  if(nb=='es'){const b=flat().filter(i=>i.kind=='b'),o=b.filter(i=>!i.done&&!i.mv&&i.sent),t=tally(b.map(gw).filter(Boolean));
     h+=`<h2>다시 해석할 문장</h2><p>가리기를 켜면 표시 없이 보여요.</p>${o.map(i=>go(i.d,i.sent,`<small class="${due(i.d)<=now()?'now':''}">${md(due(i.d))} 금${due(i.d)<=now()?' 볼 차례':''}</small>`)).join('')||'<p>기다리는 문장이 없어요.</p>'}<h2>자주 막히는 문법</h2><p>3번이면 다음 주 문법으로</p>${t.map(([k,n])=>`<div class="li"><b>${esc(k)}</b><small>${n}번</small>${n>2?'<span class="badge">다음 주에 다시</span>':''}</div>`).join('')||'<p>아직 없어요.</p>'}`}
   if(N.kinds.i){const a=flat().filter(i=>i.name),L={};a.forEach(i=>(L[i.name.trim()]??=[]).push(i));const E=Object.entries(L).sort((x,y)=>y[1].length-x[1].length||(x[1].at(-1).d<y[1].at(-1).d?1:-1));
     h+=`<h2>적은 이름 ${E.length}개</h2><p>여러 번 옮긴 것부터</p>${E.slice(0,300).map(([k,v])=>go(v.at(-1).d,(v.at(-1).unit?`[${v.at(-1).unit}] `:'')+k,v.length>1?`<small>${v.length}번 적음</small>`:'')).join('')}${E.length>300?'<p>300개까지 보여요. 나머지는 위에서 찾아요.</p>':''}`}
@@ -1244,7 +1255,7 @@ document.addEventListener('click',e=>{
     case'exS':{const[a,z]=span2(per,at);exportAll(a,z);return}
     case'openData':$('#where').textContent=cloud?'노트는 claude.ai에 저장돼요.':'노트는 이 기기 안에만 있어요. 백업 파일을 드라이브에 두세요. '+(ls.get('bk')?`마지막 백업은 ${fullD(ls.get('bk'))}이에요.`:'아직 백업하지 않았어요.');$('#dataModal').hidden=false;return;
     case'openHelp':return openHelp();case'bk':case'backup':$('#dataModal').hidden=true;backup();return;case'restore':$('#fileIn').value='';$('#fileIn').click();return;
-    case'expW':{$('#dataModal').hidden=true;const w=range(0);exportAll(w.a,w.z);return}case'exp2':$('#dataModal').hidden=true;exportAll();return;
+    case'expW':{$('#dataModal').hidden=true;const w=range(0,now(),1);exportAll(w.a,w.z);return}case'exp2':$('#dataModal').hidden=true;exportAll();return;
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
@@ -1270,7 +1281,7 @@ document.addEventListener('click',e=>{
   if(x.see!==undefined){if(tm?.iv&&b.closest('.du').dataset.ri==tm.id)tmGo(tm.id);const q=b.closest('.du').querySelector('.see');q.hidden=!q.hidden;b.setAttribute('aria-expanded',!q.hidden);return}
   if(x.ag!==undefined){const p=b.closest('[data-rd]').dataset;return spdMiss(coll(),p.rd,p.ri)}
   if(x.k8)return k28Miss(+x.k8);
-  if(x.kd!==undefined){const m=D.map?.done||{},c=coll();putMap('done',{...m,[c]:m[c]==now()?'':now()});return render()}
+  if(x.kd!==undefined){const m=D.map?.done||{},c=coll();putMap('done',{...m,[c]:k28Ok(c)?'':now()});return render()}
   if(x.am)return aimOpen(x.am);
   if(x.ap)return aimPut(+x.ap);
   if(x.az!==undefined)return aimPut(null);
@@ -1309,7 +1320,7 @@ document.addEventListener('click',e=>{
     touch();return redraw(sec,it)}
   if(x.menu!==undefined){const a=items(),i=a.indexOf(it),at=()=>items().findIndex(z=>z.id==it.id),mv=n=>()=>{const j=at(),[z]=items().splice(j,1);items().splice(j+n,0,z);touch();list()},o=[];
     if(NB[nb].r&&it.s?.length&&!it.mv&&!it.end)o.push(['백지에서 못 떠올림 (✕)',()=>change(coll(),date,it.id,i=>{if(!i.r&&i.s.slice(-2).join('')=='(✕)(✕)'){i.s=[...i.s,'(✕)'];i.td=now();return'(✕)가 3번이에요. 오늘 해설 없이 다시 풀어요.'}move(coll(),date,i,[...i.s,...(i.r?[i.r]:[]),'(✕)']);i.r??='(✕)';return'(✕)를 붙여 오늘 날짜로 옮겼어요.'})]);
-    if(NB[nb].r&&it.r)o.push(['다시 푼 결과 지우기',()=>change(coll(),date,it.id,i=>{if(i.mv)unmove(coll(),i);for(const k of['r','rt','end','mv'])delete i[k];return'결과를 지웠어요.'})]);
+    if(NB[nb].r&&it.r)o.push(['다시 푼 결과 지우기',()=>D[coll()][it.mv?.d]?.items.find(x=>x.id==it.mv.id)?.r?toast(`${md(it.mv.d)}에 다시 푼 결과가 있어요. 그것부터 지워요.`):change(coll(),date,it.id,i=>{if(i.mv)unmove(coll(),i);for(const k of['r','rt','end','mv'])delete i[k];return'결과를 지웠어요.'})]);
     if(hasPos(NB[nb],it.kind))o.push(['교재 바꾸기',()=>{const z=v=>()=>{const y=find(it.id);if(!y)return;y.bk=v;touch();heads();list()},B=books();if(!B.length){bkT='';return bookEdit()}setTimeout(()=>pop(b,[...B.map(x=>[x.n,z(x.id)]),['교재 없음',z('')]]))}]);if(it.kind!='w'&&!/[rhf]$|^ew$/.test(nb))o.push([nb=='kd'&&it.kind!='p'?'백지 실패, 오늘 날짜로 다시 적기':'오늘 날짜로 옮기기',()=>carry(find(it.id))]);if(NB[nb].g&&/q|mv/.test(it.kind)&&it.name)o.push(['교정만 오늘 다시 적기',()=>carry(find(it.id),1)]);
     if(i)o.push(['위로',mv(-1)]);if(i<a.length-1)o.push(['아래로',mv(1)]);
     o.push(['지우기',()=>{const c=coll(),d=date,j=at(),[z]=items().splice(j,1);touch();undo=()=>{D[c][d].items.splice(j,0,z);touch(c,d);render()};toast('지웠어요.','되돌리기');render()}]);return pop(b,o)}
@@ -1373,7 +1384,11 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('toggle',e=>{if(e.target.dataset?.dt){const d=e.target.querySelector('div');if(!d.innerHTML){const k=e.target.dataset.dt,B=SEC[k].b,c=CORE[k]||[];d.innerHTML=blocks(c[0]=='!'||c.some(Array.isArray)||slim(k,B)!==B?B:B.filter(b=>!Array.isArray(b)))};return}if(e.target.tagName=='DETAILS'&&e.target.isConnected)ls.set('map',e.target.open||null)},true);
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(NB[k]&&k!=nb)setNb(k)});
 addEventListener('resize',()=>$$('#list textarea,#head textarea').forEach(area));
-addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(date!=now()&&!items().length&&!look)week()});
+addEventListener('pagehide',flush);let seen=now();
+/* 앱을 켜 둔 채 날이 바뀌면 오늘로 넘어간다. 새벽 4시 전에는 어제 것을 마저 적는 중일 수 있어 그대로 둔다 */
+function wake(){const t=now(),o=seen;if(t==o)return;if(date!=o){seen=t;return look?render():side()}if(chk||new Date().getHours()<4)return side();
+  seen=t;date=t;render();if(!look){undo=()=>{date=o;render()};toast('날이 바뀌어 오늘로 넘어왔어요.','어제로')}}
+document.addEventListener('visibilitychange',()=>document.hidden?flush():wake());addEventListener('pageshow',wake);addEventListener('focus',wake);setInterval(()=>{if(!document.hidden&&!document.activeElement?.closest?.('input,textarea')&&$$('.modal-backdrop').every(m=>m.hidden))wake()},60000);
 document.fonts?.ready.then(()=>$$('#list textarea,#head textarea').forEach(area));
 
 /* ---------- 시작 ---------- */
@@ -1386,7 +1401,7 @@ const start=async d=>{
   cloud=!!db;if(!db)try{db=await localDB()}catch{db=null}
   if(!db){mode='off';for(const N of Object.values(NB)){D[N.c]??={};ready[N.c]=1}for(const p in pend){const[a,b]=p.split('/');(D[a]??={})[b]=pend[p]}splitEn();return render()}
   mode='on';subAll();
-  db.collection('map').onSnapshot(s=>{D.map??={};s.docs.forEach(x=>{if(!pend['map/'+x.id])D.map[x.id]={...x.data()}});if(look===true){if(!$('#q')?.value)all()}else if(!look&&!document.activeElement?.closest?.('input,textarea,.modal'))render()},()=>{});
+  db.collection('map').onSnapshot(s=>{D.map??={};s.docs.forEach(x=>{if(!pend['map/'+x.id]&&x.data())D.map[x.id]={...x.data()}});if(look===true){if(!$('#q')?.value)all()}else if(!look&&!document.activeElement?.closest?.('input,textarea,.modal'))render()},()=>{});
 };
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
 if(!window.claude&&/^https?:$/.test(location.protocol)){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
