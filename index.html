@@ -143,6 +143,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .bar{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:22px 0 max(20px,env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 22px);display:flex;gap:8px}
 .bar button{min-height:56px;padding:0 18px;border-radius:16px;background:var(--tile);font-size:15px;font-weight:600;white-space:nowrap}
 .bar .primary{flex:1;order:2;background:var(--band);color:var(--on);font-size:18px;font-weight:700}.bar .primary:active{transform:scale(.985)}
+#np{position:absolute;z-index:70;width:272px;background:var(--pop);border-radius:20px;box-shadow:0 12px 40px rgba(15,10,30,.28);padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}#np[hidden]{display:none}#np button{height:56px;border-radius:14px;background:var(--popt);font-size:23px;font-weight:600;letter-spacing:0;touch-action:manipulation}#np button:active{background:var(--line)}#np .nx{background:var(--band);color:var(--on);font-size:17px}#np .tx{grid-column:1/-1;height:44px;background:none;color:var(--acc);font-size:15px}#np svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}[data-np].npon{outline:2.5px solid var(--acc);outline-offset:-2.5px}@media (max-width:600px){#np{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:22px 22px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}}
 #pop{position:absolute;z-index:9;background:var(--pop);border-radius:16px;box-shadow:0 12px 40px rgba(15,10,30,.24);padding:6px;display:grid;min-width:180px}
 #pop button{height:48px;text-align:left;padding:0 16px;border-radius:11px;font-weight:600}#pop button:hover{background:var(--popt)}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;max-width:min(560px,92vw);width:max-content;z-index:60;min-height:50px;font-size:15px}
@@ -281,6 +282,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
   </main>
 </div>
 <div id="pop" hidden></div>
+<div id="np" role="group" aria-label="숫자패드" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div class="modal-backdrop" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dt1" hidden><div class="modal">
   <div class="modal-head"><h2 id="dt1">데이터 · 백업</h2><button type="button" class="modal-close" data-close aria-label="닫기">×</button></div>
@@ -396,11 +398,11 @@ const NB={
    w:{n:'주간 점검',f:[{t:'auto'},ln('lis','듣기 맞은 수 / 17',{w:3,num:1}),pk('lv','지문 학년',()=>[['',['고1','고2','고3'].map(x=>[x])]],{w:3,row:1}),pk('next','다음 주에 바꿀 것 하나',()=>[['',[...rows('en2').map((r,i)=>[ENF[i],bare(r[0])]),['그대로','고칠 것이 없을 때']]]],{own:'다른 것'}),...[['a1','아침 통과율'],['a7','7일 통과율'],['grad','졸업 단어 수'],['ul','지문당 밑줄 수'],['tag','태그 수']].map(([k,l])=>ln(k,l,{w:3,when:i=>i[k]})),tx('man','손필기로 센 숫자',{opt:'숫자 직접 적기 (손필기로 셌을 때)'})]}},
    ex:'막힌 문장\nThe number of students (who walk to school) has grown.\n2 긴 주어와 수 일치\n걸어서 학교에 가는 학생의 수가 늘었다'},
  er:{s:'영어',n:'풀이 기록',c:'er',w:['ew'],hint:'밑줄만 긋고 풀고, 채점 뒤 뜻을 열어 다시 풀어요.',head:[ln('src','지문 (전에 적은 것)',{w:6,old:1}),{t:'cnt'},...MOCK('e',[['mt1','듣기'],['mt2','1묶음',1],['mt3','나머지',1]])],kinds:{
-   q:{n:'문항',f:[POS,pk('ul','지문의 밑줄 수',()=>seq(0,40),{w:2,nums:1,own:'40개가 넘으면'}),ANS('ans','답'),tx('why','근거 한 줄',{ph:'However 뒤 문장'}),{t:'ks',l:'뜻 열고 다시 푼 결과'},ANS('re2','뜻 열고 다시 푼 답',{when:no1}),{t:'tags',g:T.e,one:1,l:'태그 (가장 먼저 무너진 것 하나)',when:no1},{t:'send',when:no1}],ref:[['뜻 열고 다시 풀기','et2'],['유형별로 먼저 볼 곳','er2']]}},
+   q:{n:'문항',f:[POS,ln('ul','지문의 밑줄 수',{w:2,num:1}),ANS('ans','답'),tx('why','근거 한 줄',{ph:'However 뒤 문장'}),{t:'ks',l:'뜻 열고 다시 푼 결과'},ANS('re2','뜻 열고 다시 푼 답',{when:no1}),{t:'tags',g:T.e,one:1,l:'태그 (가장 먼저 무너진 것 하나)',when:no1},{t:'send',when:no1}],ref:[['뜻 열고 다시 풀기','et2'],['유형별로 먼저 볼 곳','er2']]}},
    ex:'31번 · 답 ② · ✕ · 밑줄 9\n근거: However 뒤 문장\n뜻 열고 다시: ④ ○ → 어 (conceal, reluctant)'}
 };
 for(const[p,s,g,ex,cx]of[['m','수학',T.m,'① [함수의 대칭성]  연 발\nf(x)=f(2−x)가 보이면 x=1 대칭부터 생각\n② [등차수열의 합]  계 개수\n첫째항·끝항 대입 전에 항의 개수부터 세기','① [등비수열] 등비수열의 합\n② [삼각함수] 사인법칙 (유도)'],['s','과학',T.m,'① [중화 반응]  해\n표에서 일부 칸만 주어지면 반응하지 않는 이온 수부터 채우기\n교정 [축 단위] 그래프가 보이면 → 축의 단위에 동그라미','① [변화와 다양성] 중화 반응\n② [시스템과 상호작용] 관성'],['o','사회',T.o,'① [자유권과 사회권]  범\n국가에 ‘~해 달라’고 요구하면 사회권, ‘간섭하지 말라’면 자유권\n② [시장 경제의 한계]  근\n교정 [단정 표현] 선지에 “항상”, “~만”이 보이면 → 동그라미 치고 범위와 맞대 보기','① [인권보장과 헌법] 사회권\n② [문화와 다양성] 문화 상대주의']]){
- NB[p+'r']={s,n:'오답 기록',c:p+'r',w:[p+'i',p+'f'],r:p+'i',hint:'✕와 △만 적어요. 틀린 까닭은 아이디어 노트에.',head:[ln('n','오늘 푼 문제',{w:3,num:1}),{t:'rd'},{t:'cnt'},ln('s1','느림 첫 행동 (전에 적은 것)',{w:3,num:1,old:1}),ln('s2','느림 실행 (전에 적은 것)',{w:3,num:1,old:1}),...MOCK(p,[['mt1','1회독'],['mt2','2회독·검토']])],kinds:{q:{n:'문제',num:1,f:[POS,{t:'sy'},{t:'lv'},ln('min','걸린 분',{w:2,num:1,opt:'걸린 분'}),{t:'res'}]}},ex:{m:'① 42쪽 7번 · ✕ · 힌트 1\n② 51쪽 3번 · △',s:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △',o:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △'}[p]};
+ NB[p+'r']={s,n:'오답 기록',c:p+'r',w:[p+'i',p+'f'],r:p+'i',hint:'✕와 △만 적어요. 틀린 까닭은 아이디어 노트에.',head:[ln('n','오늘 푼 문제 개수',{w:3,num:1}),{t:'rd'},{t:'cnt'},ln('s1','느림 첫 행동 (전에 적은 것)',{w:3,num:1,old:1}),ln('s2','느림 실행 (전에 적은 것)',{w:3,num:1,old:1}),...MOCK(p,[['mt1','1회독'],['mt2','2회독·검토']])],kinds:{q:{n:'문제',num:1,f:[POS,{t:'sy'},{t:'lv'},ln('min','걸린 분',{w:2,num:1,opt:'걸린 분'}),{t:'res'}]}},ex:{m:'① 42쪽 7번 · ✕ · 힌트 1\n② 51쪽 3번 · △',s:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △',o:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △'}[p]};
  NB[p+'i']={s,n:'아이디어',c:p+'i',g,w:[p+'r',p+'h'],src:p+'r',hint:'다시 푼 뒤에 펴요. 오답 기록과 같은 번호예요.',kinds:IDEA(g,p=='o'),ex};
  NB[p+'c']={s,n:'개념 나열',c:p+'c',hint:'이름만 적어요. 내용은 손필기 노트에.',kinds:CON({m:'등비수열의 합',s:'중화 반응',o:'사회권'}[p]),ex:cx};
  const lim=p=='m'?5:3,hd={m:'“모든 x에 대해 f(x)≥f(a)”를 빼면 → 최솟값 위치가 정해지지 않아 f′(a)=0을 못 씀',s:'“처음 양이 같다”를 빼면 → 두 실험을 비교할 기준이 없어짐',o:'“보편 윤리의 관점에서”를 빼면 → 어느 입장으로 판정할지 정해지지 않음'}[p];
@@ -617,7 +619,9 @@ function putPick(v){const P=ps.P,many=P.max>1,on=P.cur.includes(v);let n=on?P.cu
   if(ps.id){const sec=$(`[data-id="${ps.id}"]`);if(sec)redraw(sec,o)}else heads();
   if(many)drawPick();else $('#pickModal').hidden=true}
 const area=e=>{e.style.height='auto';e.style.height=e.scrollHeight+'px'};
-const inp=(it,f,k=f.k)=>f.t=='area'?`<textarea rows="${f.r||2}" data-k="${k}" id="${it.id}-${k}">${esc(it[k])}</textarea>`:`<input data-k="${k}" id="${it.id}-${k}" value="${esc(it[k])}" placeholder="${esc(f.l?'':f.nl||f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''} ${f.enter?'data-enter enterkeyhint="next"':''} ${f.l?'':`aria-label="${esc(f.nl||f.ph)}"`}>`;
+/* 숫자 칸. 아이패드 자판에는 숫자패드가 없어서 터치 기기에서는 앱의 숫자패드를 띄우고 기기 자판은 막는다 */
+const TOUCH=matchMedia('(any-pointer:coarse)').matches,NP=`data-np inputmode="${TOUCH?'none':'numeric'}"`;
+const inp=(it,f,k=f.k)=>f.t=='area'?`<textarea rows="${f.r||2}" data-k="${k}" id="${it.id}-${k}">${esc(it[k])}</textarea>`:`<input data-k="${k}" id="${it.id}-${k}" value="${esc(it[k])}" placeholder="${esc(f.l?'':f.nl||f.ph||'')}" autocomplete="off" ${f.num?NP:''} ${f.enter?'data-enter enterkeyhint="next"':''} ${f.l?'':`aria-label="${esc(f.nl||f.ph)}"`}>`;
 const fld=(it,f,w)=>`<label class="f ${w||f.w?'w'+(w||f.w):''} ${f.h?'h':''} ${f.big?'big':''}">${f.l?`<span>${esc(f.l)}</span>`:''}${inp(it,f)}</label>`;
 const words=s=>String(s||'').trim().split(/\s+/).filter(Boolean);
 let mk='u',st=null;
@@ -727,14 +731,14 @@ const rd=(c,d)=>D[c]?.[d]?.rd||plus(d,wd(d)=='토'&&mkOn(c,D[c]?.[d])?RD[c]:7);
 const auto=(c,d)=>{const n=(D[c]?.[d]?.items||[]).filter(i=>!i.from),q=v=>n.filter(i=>i.s?.[0]==v).length;return{x:q('✕')+(D[c[0]+'i']?.[d]?.gae||0),t:q('△')}};
 /* 전에 직접 적은 개수가 있으면 큰 쪽을 쓴다 */
 const cx=(c,d)=>{const p=D[c]?.[d]||{},u=auto(c,d);return{x:Math.max(+p.x||0,u.x),t:Math.max(+p.t||0,u.t)}};
-function cntBox(){const R=NB[nb].r,b=(v,n)=>`<span>${v}<b>${n}</b></span>`;if(R){const{x,t}=cx(coll(),date),n=+doc().n||0;return`<div class="f cnt">${n?b('○',Math.max(0,n-x-t)):''}${b('△',t)}${b('✕',x)}<small>${!n?'푼 문제 수만 적으면 나머지는 저절로 세요':n<x+t?'푼 문제 수가 적은 문제보다 적어요':'저절로 센 개수'}</small></div>`}
+function cntBox(){const R=NB[nb].r,b=(v,n)=>`<span>${v}<b>${n}</b></span>`;if(R){const{x,t}=cx(coll(),date),n=+doc().n||0;return`<div class="f cnt">${n?b('○',Math.max(0,n-x-t)):''}${b('△',t)}${b('✕',x)}<small>${!n?'푼 문제 개수만 적으면 나머지는 저절로 세요':n<x+t?'푼 문제 개수가 적은 문제보다 적어요':'저절로 센 개수'}</small></div>`}
   const L=items().filter(i=>i.s?.[0]);return L.length?`<div class="f cnt">${['○','△','✕'].map(v=>b(v,L.filter(i=>i.s[0]==v).length)).join('')}<small>처음 기호, 저절로 센 개수</small></div>`:''}
 let mkS={},mkX={};
 const rdT=()=>{const d=rd(coll(),date);return`${+d.slice(5,7)}월 ${+d.slice(8)}일 ${wd(d)}`};
 function heads(){
   const H0=NB[nb].head,h=$('#head');h.hidden=!H0;if(!H0){h.innerHTML='';return}
   const o=doc();
-  const one=f=>f.old&&!o[f.k]||f.when&&!f.when(o)?'':f.t=='cnt'?cntBox():f.t=='foc'?focBox(sun(date)):f.t=='pick'?`<div class="f w${f.w||6}"><span>${f.l}${f.nums&&f.m&&hv(f,o)?` (${splitN(hv(f,o)).length}개${f.auto&&!S(o[f.k])?', 기록에서 저절로':''})`:''}</span>${pkb(o,f)}</div>`:f.t=='rd'?`<div class="f w3"><span>다시 풀 날</span><button type="button" class="dbtn" data-rdcal aria-haspopup="true">${rdT()}</button></div>`:f.t=='area'?`<label class="f"><span>${f.l}</span><textarea rows="${f.r||2}" data-h="${f.k}">${esc(o[f.k])}</textarea></label>`:`<label class="f w${f.w}"><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" autocomplete="off" ${f.num?'inputmode="numeric"':''}></label>`;
+  const one=f=>f.old&&!o[f.k]||f.when&&!f.when(o)?'':f.t=='cnt'?cntBox():f.t=='foc'?focBox(sun(date)):f.t=='pick'?`<div class="f w${f.w||6}"><span>${f.l}${f.nums&&f.m&&hv(f,o)?` (${splitN(hv(f,o)).length}개${f.auto&&!S(o[f.k])?', 기록에서 저절로':''})`:''}</span>${pkb(o,f)}</div>`:f.t=='rd'?`<div class="f w3"><span>다시 풀 날</span><button type="button" class="dbtn" data-rdcal aria-haspopup="true">${rdT()}</button></div>`:f.t=='area'?`<label class="f"><span>${f.l}</span><textarea rows="${f.r||2}" data-h="${f.k}">${esc(o[f.k])}</textarea></label>`:`<label class="f w${f.w}"><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" autocomplete="off" ${f.num?NP:''}></label>`;
   /* 교재를 골라 두면 모의고사 운영 기록은 숨긴다. 적은 값은 그대로 남는다 */
   const M=books().some(b=>b.id==curBook()&&!b.m)?[]:H0.filter(f=>f.mk),key=coll()+date,open=mkS.key==key?mkS.v:mkOn(coll(),o)||wd(date)=='토',more=mkX.key==key?mkX.v:M.some(f=>f.x&&o[f.k]);
   h.innerHTML=H0.filter(f=>!f.mk).map(one).join('')+(M.length?`<div class="f mkb"><button type="button" class="mkt" data-mkt aria-expanded="${open}"><b>모의고사 날 운영 기록</b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>${open?`<div class="fs">${M.filter(f=>!f.x).map(one).join('')}<button type="button" class="mkt mkx f" data-mkx aria-expanded="${more}"><b>자세히</b><small>넘긴 문항 · 운영 실수 · 흔들린 순간</small><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>${more?M.filter(f=>f.x).map(one).join(''):''}</div>`:''}</div>`:'');
@@ -1157,7 +1161,7 @@ document.addEventListener('click',e=>{
 const own=()=>{const P=ps.P,v=$('#pickI').value.replace(/[,·→〈〉]/g,' ').replace(/ +/g,' ').trim();if(!v)return $('#pickI').focus();const w=P.pre?P.pre(v):v;if(P.cur.includes(w)){$('#pickI').value='';return}putPick(w)};
 function redraw(sec,it){const t=document.createElement('div'),n=nums()[it.id]||0;t.innerHTML=nb=='ew'?wrow(it,n):card(it,n);const y=t.firstChild;sec.replaceWith(y);y.querySelectorAll('textarea').forEach(area)}
 /* 개수와 분은 숫자만 */
-const digits=(f,k)=>{if(!/^(n|tk\d|me0|min|mfix|mleft|lis)$/.test(k))return;const v=f.value.replace(/\D/g,'').slice(0,3);if(v!=f.value)f.value=v};
+const digits=(f,k)=>{if(!/^(n|tk\d|me0|min|mfix|mleft|lis|ul)$/.test(k))return;const v=f.value.replace(/\D/g,'').slice(0,3);if(v!=f.value)f.value=v};
 document.addEventListener('input',e=>{
   const f=e.target;if(f.dataset.bn){const v=f.value.trim(),B=D.map.books;if(v)putMap('books',{...B,[f.dataset.bn]:{...B[f.dataset.bn],nm:v}});return}if(f.id=='q')return search();if(f.id=='rq')return gdraw();
   if(f.dataset.h){digits(f,f.dataset.h);have(coll(),date)[f.dataset.h]=f.value;if(f.tagName=='TEXTAREA')area(f);if(f.dataset.h=='n'&&$('#head .cnt'))$('#head .cnt').outerHTML=cntBox();return touch()}
@@ -1168,13 +1172,37 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('mousedown',e=>{if(e.target.closest?.('.sgb'))e.preventDefault()});
 document.addEventListener('focusin',e=>{const f=e.target,k=f.dataset?.k,sec=/^(label|name)$/.test(k)&&f.closest('.it'),it=sec&&find(sec.dataset.id);if(it)live(sec,it,k)});
+/* ---------- 숫자패드 ---------- */
+let npI=null,npV='';
+const npKey=f=>f.dataset.h?`[data-h="${f.dataset.h}"]`:'#'+CSS.escape(f.id);
+const npNext=f=>{const L=[...(f.closest('.it')||$('#head')).querySelectorAll('[data-np]')];return L[L.indexOf(f)+1]};
+function npOpen(f){
+  if(!TOUCH||!f.isConnected||f.dataset.abc)return;if(npI!=f){npShut();npI=f;npV=f.value}
+  const p=$('#np'),nx=npNext(f),k=(v,t=v,c='',l='')=>`<button type="button" data-n="${v}" class="${c}" ${l?`aria-label="${l}"`:''}>${t}</button>`;
+  p.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>k(n)).join('')+k('del','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg>','','한 글자 지우기')+k(0)+(nx?k('next','다음','nx'):k('ok','완료','nx'))+(/^(pg|no)$/.test(f.dataset.k)?k('abc','글자로 적기','tx'):'');
+  f.classList.add('npon');p.hidden=false;const R=f.getBoundingClientRect(),H=p.offsetHeight;
+  if(innerWidth<=600){const over=R.bottom+16-(innerHeight-H);document.body.style.paddingBottom=H+'px';if(over>0)scrollBy(0,over);return}
+  const up=R.bottom+8+H>innerHeight-8&&R.top-8-H>8,y=up?R.top-8-H:R.bottom+8;
+  p.style.top=scrollY+y+'px';p.style.left=scrollX+Math.max(10,Math.min(R.left,innerWidth-p.offsetWidth-10))+'px';if(!up&&y+H>innerHeight-8)scrollBy(0,y+H+8-innerHeight)}
+function npShut(){const f=npI;if(!f)return;npI=null;$('#np').hidden=true;document.body.style.paddingBottom='';f.classList.remove('npon');if(f.isConnected&&f.value!=npV)f.dispatchEvent(new Event('change',{bubbles:true}))}
+$('#np').addEventListener('mousedown',e=>e.preventDefault());
+$('#np').addEventListener('click',e=>{e.stopPropagation();const v=e.target.closest('button')?.dataset.n;let f=npI;if(!v||!f)return;
+  if(!f.isConnected){f=$(npKey(f));if(!f)return npShut();npI=f;f.classList.add('npon')}
+  if(v=='ok'){npShut();return f.blur()}
+  if(v=='next'){const q=npKey(npNext(f)||f);npShut();const g=$(q);if(!g)return;g.focus({preventScroll:true});const n=g.value.length;g.setSelectionRange(n,n);return npOpen(g)}
+  if(v=='abc'){npShut();f.dataset.abc=1;f.inputMode='text';f.blur();return f.focus()}
+  let a=f.selectionStart??f.value.length,z=f.selectionEnd??a;if(v=='del'&&a==z)a=Math.max(0,a-1);f.setRangeText(v=='del'?'':v,a,z,'end');f.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('pointerdown',e=>{if(npI&&e.target!=npI&&!e.target.closest?.('#np'))npShut()});
+document.addEventListener('focusin',e=>{const f=e.target;if(f.dataset?.np!==undefined)npOpen(f);else if(npI&&!f.closest?.('#np'))npShut()});
+document.addEventListener('click',e=>{const f=e.target;if(f.dataset?.np!==undefined&&!npI)npOpen(f)});
+addEventListener('resize',()=>npI?.isConnected&&npOpen(npI));
 document.addEventListener('change',e=>{const g=e.target,gs=g.closest?.('.it'),gi=gs&&find(gs.dataset.id);if(gi&&g.dataset.k=='gr')return redraw(gs,gi);
   if(e.target.id=='fileIn'){const f=e.target.files[0];return f&&readBackup(f)}if(e.target.dataset?.h){const b=$('#head [data-rdcal]');if(b)b.textContent=rdT()}});
 document.addEventListener('click',e=>{const mx=e.target.closest?.('[data-mkx]');if(mx){mkX={key:coll()+date,v:mx.getAttribute('aria-expanded')!='true'};return heads()}if(!e.target.closest?.('[data-mkt]'))return;mkS={key:coll()+date,v:!$('#head .mkb .fs')};heads()});
 document.addEventListener('keydown',e=>{
   if(e.target.id=='bookI'&&e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();return bookAdd()}
   if(e.target.id=='pickI'){if(e.key=='Enter'&&!e.isComposing&&e.keyCode!=229){e.preventDefault();own()}if(e.key!='Escape')return}
-  if(e.key=='Escape'){$('#pop').hidden=true;$$('.modal-backdrop').forEach(m=>m.hidden=true)}
+  if(e.key=='Escape'){npShut();$('#pop').hidden=true;$$('.modal-backdrop').forEach(m=>m.hidden=true)}
   if(chk&&!$('#chk').hidden&&chk.k<chk.L.length&&!e.target.closest?.('button')){if(!chk.open&&(e.key==' '||e.key=='Enter')){e.preventDefault();return openChk()}if(chk.open){const v=chk.again?(e.key==' '||e.key=='Enter'?'':null):{1:'○',2:'△',3:'✕'}[e.key];if(v!=null){e.preventDefault();return nextChk(v)}}}
   if(nb=='ew'&&e.target.dataset?.k&&!e.isComposing&&e.keyCode!=229){const f=e.target,sec=f.closest('.it'),it=find(sec.dataset.id),i=items().indexOf(it),k=f.dataset.k;
     if(e.key=='Enter'){e.preventDefault();if(k=='w'){if(f.value.trim())sec.querySelector('[data-k=m]').focus()}else{const nx=items()[i+1];if(nx&&!nx.w)$(`[data-id="${nx.id}"] [data-k=w]`).focus();else add('v',{w:'',m:''},i+1)}}
