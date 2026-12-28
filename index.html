@@ -769,6 +769,7 @@ function add(kind,extra={},at){
   D[coll()]??={};D[coll()][date]??={items:[]};
   const last=items().at(-1),it={id:uid(),kind,t:Date.now(),...(last?.unit&&!extra.name&&NB[nb].kinds.i?{unit:last.unit}:{}),...(hasPos(NB[nb],kind)&&!extra.rid&&curBook()?{bk:curBook()}:{}),...extra};
   items().splice(at??items().length,0,it);foldKey();cur=it.id;op={};pg=null;touch();list();week();
+  if(extra.rid)return;
   const sel=nb=='ew'?'[data-k=w]':NB[nb].kinds[kind].cn?`[data-k=name]`:`input,textarea,select`;
   $(`[data-id="${it.id}"]`)?.querySelector(sel)?.focus();
 }
@@ -851,7 +852,7 @@ function wmark(d,id,i,v){
   if(fail&&!it.mv){const t=i==4?plus(now(),1):now(),n={id:uid(),kind:'v',t:Date.now(),w:it.w,m:it.m||'',from:{d,id}};have('ew',t).items.push(n);it.mv={d:t,id:n.id,i};touch('ew',t)}
   touch('ew',d);
 }
-function plan(){const t=now(),P=Object.keys(D.ew||{}).filter(d=>d<t&&D.ew[d].items.some(x=>x.w)).sort(),r=P.at(-1),o=[],gap=r&&r<plus(t,-3);
+function plan(){const t=now(),P=Object.keys(D.ew||{}).filter(d=>d<t&&D.ew[d].items.some(x=>x.w)).sort(),r=P.at(-1),o=[],la=flat('ew').flatMap(x=>[x.d,...(x.cd||[])]).filter(d=>d&&d<t).sort().at(-1),gap=r&&la<plus(t,-3);
   if(r)(gap?P.slice(-4).reverse():[r]).forEach(d=>o.push([d,1,d==plus(t,-1)?'어제':d==r?'가장 최근':'최근']));if(!gap)o.push([plus(t,-7),2,'7일 전'],[plus(t,-28),3,'28일 전']);
   return o.filter(([d,i])=>i<2||!o.some(([e,j])=>e==d&&j==1&&wleft(d,1).length)).map(([d,i,l])=>({d,i,l,n:wleft(d,i).length})).filter(x=>x.n)}
 const grads=()=>flat('ew').filter(x=>x.c?.[3]=='○'&&!x.mv);
@@ -1145,8 +1146,8 @@ function all(){
   if(nb=='er'){const L=flat().filter(no1).reverse();h+=`<h2>△·✕ 문항</h2><p>최근 것부터예요.</p>${L.slice(0,200).map(i=>go(i.d,title(i),`<small>${(i.tags||[]).map(tc).join(' ')}</small>`)).join('')||'<p>아직 없어요.</p>'}`}
   if(nb=='ew'){const m={};flat().forEach(x=>{const k=(x.w||'').trim();if(k&&x.from)(m[k.toLowerCase()]??=[]).push(x)});const L=Object.values(m).filter(v=>v.length>1).sort((x,y)=>y.length-x.length);
     h+=`<h2>여러 번 옮긴 단어</h2>${L.slice(0,100).map(v=>go(v.at(-1).d,v.at(-1).w,`<small>${esc(v.at(-1).m||'')}</small><span class="badge">${v.length}번 옮김</span>`)).join('')||'<p>아직 없어요.</p>'}`}
-  if(N.r){const A=range(0),F=flat(),P=Object.keys(D[N.c]||{}).sort().filter(d=>waiting(N.c,d).length),st=F.filter(i=>i.end=='멈춤'&&!i.mv),dn=F.filter(i=>(i.r=='○'||i.end=='△3'||i.end=='분석 완료')&&i.rt>=A.a&&i.rt<=A.z);
-    h+=`<h2>다시 풀 날</h2>${P.map(d=>go(d,`${md(rd(N.c,d))} ${wd(rd(N.c,d))}`,`<small class="${rd(N.c,d)<=now()?'now':''}">${waiting(N.c,d).length}개${rd(N.c,d)<=now()?' · 풀 차례':''}</small>`)).join('')||'<p>기다리는 문제가 없어요.</p>'}<h2>이번 주에 끝난 문제</h2><p>일요일에 발상만 한 번 더</p>${dn.map(i=>go(i.d,wh(i),`<small>${i.end||'○ 통과'}</small>`)).join('')||'<p>아직 없어요.</p>'}${st.length?`<h2>멈춘 문제</h2><p>해결한 날에 오늘로 옮겨요.</p>${st.map(i=>go(i.d,wh(i),`<small>${sd(i.s)}</small>`)).join('')}`:''}`}
+  if(N.r){const A=range(0),F=flat(),P=Object.keys(D[N.c]||{}).sort().filter(d=>waiting(N.c,d).length),st=F.filter(i=>i.end=='멈춤'&&!i.mv),dn=(a,z)=>F.filter(i=>(i.r=='○'||i.end=='△3'||i.end=='분석 완료')&&i.rt>=a&&i.rt<=z).map(i=>go(i.d,wh(i),`<small>${i.end||'○ 통과'}</small>`)).join('')||'<p>아직 없어요.</p>',lw=A.z<now();
+    h+=`<h2>다시 풀 날</h2>${P.map(d=>go(d,`${md(rd(N.c,d))} ${wd(rd(N.c,d))}`,`<small class="${rd(N.c,d)<=now()?'now':''}">${waiting(N.c,d).length}개${rd(N.c,d)<=now()?' · 풀 차례':''}</small>`)).join('')||'<p>기다리는 문제가 없어요.</p>'}${lw?`<h2>지난주에 끝난 문제</h2><p>발상만 한 번 더 떠올려요.</p>${dn(A.a,A.z)}`:''}<h2>이번 주에 끝난 문제</h2><p>${lw?'다음 일요일에 떠올려요.':'일요일에 발상만 한 번 더'}</p>${dn(sun(now()),now())}${st.length?`<h2>멈춘 문제</h2><p>해결한 날에 오늘로 옮겨요.</p>${st.map(i=>go(i.d,wh(i),`<small>${sd(i.s)}</small>`)).join('')}`:''}`}
   if(N.g){
     const L=Object.values(labels()).sort((x,y)=>y.at.length-x.at.length);
     h+=`<h2>원리 이름표 색인</h2><p>2번째면 비슷한 문제 1개, 3번째면 원리 정리</p>${L.map(x=>go(x.d,x.k,`<small>${x.at.length}번</small>${x.p?'<span class="badge">원리 정리 있음</span>':x.at.length>2?'<span class="badge">원리 정리할 차례</span>':x.at.length==2?'<span class="badge">비슷한 문제 1개</span>':''}${x.at.length?`<small class="at">${x.at.map(([d,n])=>md(d)+' '+(n?circ(n):'')).join(' · ')}</small>`:''}`)).join('')||'<p>아직 없어요.</p>'}`;
