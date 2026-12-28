@@ -183,6 +183,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .mt b,.mt small,.mt .hd span+span{text-align:right}.mt b{font-size:18px;font-weight:700;letter-spacing:0}.mt small{font-size:15px;color:var(--mut);font-weight:500}
 .ov{background:var(--tile);border-radius:16px;padding:8px 18px}.ov>div{grid-template-columns:minmax(0,1fr) 72px 72px 72px;min-height:42px;font-weight:600}.ov span+span{text-align:right}.ov .hd{font-size:13px;color:var(--mut);font-weight:500;min-height:32px}
 @media (max-width:600px){.sth .steps{width:100%}.sth .rg{margin:auto}.mt button,.mt .hd{grid-template-columns:minmax(0,1fr) 66px 66px}.step{padding:0 10px}}
+.bar button[aria-disabled=true]{background:var(--tile);color:var(--mut);opacity:.6}.bts{display:flex;gap:8px;margin-top:10px}.bts .pill{flex:1;background:var(--popt)}.bts .pill[aria-pressed=true]{background:var(--band);color:var(--on)}#bookB h3{margin:22px 0 0}#bookB h3:first-child{margin-top:4px}#books .pill small{color:inherit;opacity:.75}
 @media (max-width:600px){#head .w1{grid-column:span 3}.cols{gap:2px}.cols button{font-size:11.5px}.cols span,.cols em{white-space:nowrap}.bar{gap:6px}.bar button:not(.primary){padding:0 2px;font-size:13px;flex:1 1 0}}
 .tc{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--tint);color:var(--acc);font-weight:700;font-size:14px;line-height:1;vertical-align:1px;padding:0 3px}
 .ti{flex-basis:100%;display:grid;gap:5px;font-size:15px;line-height:1.5;color:var(--mut);padding:4px 2px 0}.ti p{color:var(--mut)}.ti b{color:var(--ink);font-weight:600}
@@ -315,7 +316,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
     <li><b>일요일마다 백업해요</b>노트는 이 기기 안에만 있어요.</li>
     <li><b>단어 확인은 자판으로도 돼요</b>스페이스로 뜻을 열고 1 ○, 2 △, 3 ✕.</li>
     <li><b>태그나 포장이 헷갈리면 “기준”을 눌러요</b>핵심이 바로 나오고, “자세히”를 누르면 지침서 전문이 나와요.</li>
-    <li><b>교재를 만들면 교재별로 묶여요</b>고른 교재가 새 문제에 저절로 붙고, 모아 보기에서 교재만 골라 볼 수 있어요.</li>
+    <li><b>교재나 모의고사를 먼저 만들어요</b>고른 것이 새 문제에 저절로 붙어요. 모의고사 문항의 △·✕ 번호는 그날 운영 기록에도 들어가요.</li>
     <li><b>예시는 EX에 있어요</b>노트마다 날짜 옆 EX를 누르면 나와요.</li>
     <li><b>기록 노트에서 가져오기</b>기록 노트에 적은 문제가 아이디어·방향성 노트에 단추로 떠요.</li>
   </ul></div>
@@ -357,7 +358,7 @@ const CHKL={m:['단답형 답 형식','계 교정 신호','조건마다 대입',
 const SHK={k:['첫 세트가 막힘'],e:['듣기에서 답을 놓침']};
 const seq=(a,z)=>[['',Array.from({length:z-a+1},(_,i)=>[String(a+i)])]],splitN=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean),list1=a=>[['',a.map(x=>[x])]];
 const MOCK=(s,T)=>{const N={k:45,e:45,m:30}[s]||25,R=/[mso]/.test(s),many={m:N,sep:', ',nums:1},num=(k,l,o)=>pk(k,l,()=>seq(1,N),{...many,...o}),from=(k,l,src,no,o)=>pk(k,l,p=>[['',splitN(p[src]).map(x=>[x])]],{...many,no,...o}),er=i=>({when:p=>p['md'+i]||p['me'+i]||splitN(p.merr).includes(MERR[i][0])});
-  const by=v=>p=>[...new Set((p.items||[]).filter(i=>i.s?.[0]==v&&!i.from&&!i.pg&&+i.no>0&&+i.no<=N).map(i=>+i.no))].sort((a,b)=>a-b).join(', ');
+  const by=v=>p=>[...new Set((p.items||[]).filter(i=>i.s?.[0]==v&&!i.from&&(bn(i)?D.map.books[i.bk].ty=='m':!i.pg)&&+i.no>0&&+i.no<=N).map(i=>+i.no))].sort((a,b)=>a-b).join(', ');
   return[...(R?[ln('mscore','점수',{w:3,num:1}),pk('mleft','못 푼 문항 수',()=>seq(0,N),{w:3,nums:1})]:[]),
   ...T.map(([k,l],i)=>pk('tk'+(i+1),l+' (분)',()=>seq(1,60),{w:T.length>2?2:3,nums:1,own:'60분이 넘으면'})),
   num('mq','헷갈린 문제',{auto:by('△')}),num('mg','찍은 문제'),num('mw','틀린 문제',{auto:by('✕')}),
@@ -491,6 +492,7 @@ function sub(c){
     D[c]=n;ready[c]=1;if(first)flush();
     const near=NB[nb].w?.includes(c),typing=document.activeElement?.closest?.('#list,#head');
     if(look=='st'){if(!same)render()}else if(look=='ref'){if(first&&coll()==c)render()}else if(coll()==c&&!same){if(first||look||(here&&!typing))render();else week()}else if(near&&!same&&ready[coll()]&&!typing)render();else side();
+    if(c=='map'&&!same&&ready[coll()]&&!look&&!chk)typing?bookBar():render();
   },e=>{clearTimeout(t);if(!ready[c]){D[c]={};ready[c]=1}mode='off';stat();if(coll()==c)render()});
 }
 
@@ -702,7 +704,7 @@ function render(){
   const ok=ready[N.c];$('#wait').hidden=!!ok;$('#add').hidden=!ok||look||!!chk||!!only;$('#write').hidden=!ok||look||!!chk;$('#chk').hidden=!ok||!chk;$('#all').hidden=!ok||!look;
   document.body.classList.toggle('cov',cover);
   if(!ok)return stat();
-  $('#add').innerHTML=Object.entries(N.kinds).map(([k,v],i)=>`<button data-add="${k}" class="${i?'':'primary'}">+ ${v.n}</button>`).join('');
+  addBar();
   if(chk)drawChk();else{week();list()}if(look=='st')stats();else if(look=='ref')guide();else if(look)all();stat();
 }
 const find=id=>items().find(i=>i.id==id);
@@ -854,13 +856,19 @@ function statText(a,z){const len=Math.round((pd(z)-pd(a))/864e5)+1,p=len==1?'d':
 /* ---------- 교재: 과목마다 만들고, 적은 문제를 교재별로 묶는다. 지워도 적은 문제에는 이름이 남는다 ---------- */
 let cb=ls.get('cb')||{},bf={};
 const putMap=(k,v)=>{(D.map??={})[k]=v;pend['map/'+k]=JSON.parse(JSON.stringify(v));ls.set('pend',pend);stat();flush()};
-const books=(s=NB[nb].s)=>Object.entries(D.map?.books||{}).filter(([,b])=>b?.s==s&&!b.off).map(([id,b])=>({id,n:b.nm}));
-const curBook=()=>{const s=NB[nb].s;return books(s).some(b=>b.id==cb[s])?cb[s]:''};
+const books=(s=NB[nb].s)=>Object.entries(D.map?.books||{}).filter(([,b])=>b?.s==s&&!b.off).map(([id,b])=>({id,n:b.nm,m:b.ty=='m'}));
+const curBook=()=>{const s=NB[nb].s,B=books(s);return B.some(b=>b.id==cb[s])?cb[s]:B.at(-1)?.id||''};
+/* 문제를 적는 단추는 교재나 모의고사를 만들어야 켜진다 */
+const locked=k=>hasPos(NB[nb],k)&&!books().length;
+function addBar(){$('#add').innerHTML=Object.entries(NB[nb].kinds).map(([k,v],i)=>`<button data-add="${k}" class="${i?'':'primary'}" ${locked(k)?'aria-disabled="true"':''}>+ ${v.n}</button>`).join('')}
 const hasPos=(N,k)=>(k?[N.kinds[k]]:Object.values(N.kinds)).some(x=>x?.f.includes(POS));
-function bookBar(){const N=NB[nb],B=books(),c=curBook(),h=$('#books');h.hidden=!hasPos(N)||!!only;if(h.hidden)return;
-  h.innerHTML=`<span>교재</span>${B.map(b=>`<button type="button" class="pill" data-bk="${b.id}" aria-pressed="${b.id==c}">${esc(b.n)}</button>`).join('')}<button type="button" class="pill add" data-bkm>${B.length?'교재 관리':'+ 교재 만들기'}</button>`}
-function bookEdit(){$('#bookT').textContent=NB[nb].s+' 교재';$('#bookB').innerHTML=`${books().map(b=>`<div class="own"><input data-bn="${b.id}" value="${esc(b.n)}" autocomplete="off" aria-label="교재 이름"><button type="button" class="pill" data-bx="${b.id}">지우기</button></div>`).join('')}<div class="own"><input id="bookI" placeholder="새 교재 이름" autocomplete="off" enterkeyhint="done" aria-label="새 교재 이름"><button type="button" class="pill go2" data-bad>추가</button></div><div class="pf"><button type="button" class="go" data-close>완료</button></div>`;$('#bookModal').hidden=false}
-function bookAdd(){const v=$('#bookI').value.trim(),s=NB[nb].s;if(!v)return $('#bookI').focus();if(books().some(b=>b.n==v))return toast('같은 이름의 교재가 있어요.');const id=uid();putMap('books',{...(D.map?.books||{}),[id]:{s,nm:v}});cb[s]=id;ls.set('cb',cb);bookEdit();$('#bookI').focus();list()}
+function bookBar(){addBar();const N=NB[nb],B=books(),c=curBook(),h=$('#books');h.hidden=!hasPos(N)||!!only;if(h.hidden)return;
+  h.innerHTML=`${B.length?'':'<span>교재나 모의고사를 만들면 문제를 적을 수 있어요.</span>'}${B.map(b=>`<button type="button" class="pill" data-bk="${b.id}" aria-pressed="${b.id==c}">${esc(b.n)}${b.m?'<small>모의고사</small>':''}</button>`).join('')}${B.length?'<button type="button" class="pill add" data-bkm>교재 관리</button>':'<button type="button" class="pill add" data-bkm>+ 교재 만들기</button><button type="button" class="pill add" data-bkm="m">+ 모의고사 만들기</button>'}`}
+let bkT='';
+const btSeg=(on,a)=>`<div class="bts">${[['','교재'],['m','모의고사']].map(([v,l])=>`<button type="button" class="pill" ${a}="${v}" aria-pressed="${v==on}">${l}</button>`).join('')}</div>`;
+function bookEdit(){const v=$('#bookI')?.value||'';$('#bookT').textContent=NB[nb].s+' 교재 · 모의고사';
+  $('#bookB').innerHTML=`<h3>새로 만들기</h3>${btSeg(bkT,'data-bt')}<div class="own"><input id="bookI" value="${esc(v)}" placeholder="${bkT?'모의고사 이름':'교재 이름'}" autocomplete="off" enterkeyhint="done" aria-label="새 ${bkT?'모의고사':'교재'} 이름"><button type="button" class="pill go2" data-bad>만들기</button></div>${books().length?`<h3>만든 것</h3>${books().map(b=>`<div class="own"><input data-bn="${b.id}" value="${esc(b.n)}" autocomplete="off" aria-label="이름"><button type="button" class="pill" data-by="${b.id}" aria-label="종류: ${b.m?'모의고사':'교재'}. 누르면 바뀌어요">${b.m?'모의고사':'교재'}</button><button type="button" class="pill" data-bx="${b.id}">지우기</button></div>`).join('')}`:''}<div class="pf"><button type="button" class="go" data-close>완료</button></div>`;$('#bookModal').hidden=false}
+function bookAdd(){const v=$('#bookI').value.trim(),s=NB[nb].s;if(!v)return $('#bookI').focus();if(books().some(b=>b.n==v))return toast('같은 이름이 이미 있어요.');const id=uid();putMap('books',{...(D.map?.books||{}),[id]:{s,nm:v,...(bkT?{ty:bkT}:{})}});cb[s]=id;ls.set('cb',cb);$('#bookI').value='';bookEdit();heads();list();toast(`${bkT?'모의고사':'교재'}를 만들었어요.`)}
 const byBook=L=>{const G=[];for(const i of L){const k=bn(i)?i.bk:hasPos(NB[nb],i.kind)?'':'~';let g=G.find(x=>x.k==k);if(!g)G.push(g={k,L:[]});g.L.push(i)}return G.sort((a,b)=>(a.k=='~')-(b.k=='~'))};
 /* ---------- 속도 ---------- */
 const slow=(c,a,z)=>{const o={a:0,e:0,L:[]};for(const i of flat(c))if(i.d>=a&&i.d<=z){o[i.kind]++;o.L.push(i)}const R=c[0]+'r';for(const d in D[R]||{})if(d>=a&&d<=z){o.a+=+D[R][d].s1||0;o.e+=+D[R][d].s2||0}return o};
@@ -886,7 +894,7 @@ function carry(it,only){
   D[c][t]??={items:[]};D[c][t].items.push(n);touch(c,t);undo=()=>{D[c][t].items=D[c][t].items.filter(x=>x.id!=n.id);touch(c,t);render()};
   toast(msg,'되돌리기');render();
 }
-let tt;function toast(m,b){$('#toast').innerHTML=`<span>${esc(m)}</span>${b?`<button>${b}</button>`:''}`;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
+let tt;function toast(m,b){$('#toast').innerHTML=`<span>${esc(m)}</span>${b?`<button>${b}</button>`:''}`;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,m.length>34?6000:2700)}
 function pop(el,opts){const p=$('#pop'),r=el.getBoundingClientRect();p.innerHTML=opts.map((o,i)=>`<button data-p="${i}">${esc(o[0])}</button>`).join('');p.hidden=false;p.opts=opts;p.style.top=scrollY+Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-10))+'px';p.style.left=Math.max(10,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-10))+'px';p.firstChild.focus({preventScroll:true})}
 
 /* 달력. 아이패드 기본 달력은 단추 말을 바꿀 수 없어서 직접 그린다 */
@@ -1017,6 +1025,7 @@ document.addEventListener('click',e=>{
   if(x.nb){const m=ls.get('last')||{};m[NB[x.nb].s]=x.nb;ls.set('last',m);return setNb(x.nb)}
   if(x.d)return setDate(x.d);
   if(x.go){const q=$('#q')?.value;setDate(x.go);scrollTo(0,0);return}
+  if(x.add&&locked(x.add))return toast('교재나 모의고사를 먼저 만들어 주세요.');
   if(x.add)return add(x.add,nb=='ew'?{w:'',m:''}:{});
   if(x.pull)return pull(x.pull);
   if(x.back!==undefined){const d=only.back;setNb(NB[nb].src);return setDate(d)}
@@ -1040,10 +1049,12 @@ document.addEventListener('click',e=>{
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
-  if(x.bk){const s=NB[nb].s;cb[s]=cb[s]==x.bk?'':x.bk;ls.set('cb',cb);return bookBar()}
-  if(x.bkm!==undefined)return bookEdit();
+  if(x.bk){const s=NB[nb].s;cb[s]=x.bk;ls.set('cb',cb);return bookBar()}
+  if(x.bkm!==undefined){bkT=x.bkm;return bookEdit()}
+  if(x.bt!==undefined){bkT=x.bt;bookEdit();return $('#bookI').focus()}
+  if(x.by){const B=D.map.books,b=B[x.by];putMap('books',{...B,[x.by]:{...b,ty:b.ty=='m'?'':'m'}});bookEdit();heads();return list()}
   if(x.bad!==undefined)return bookAdd();
-  if(x.bx){const id=x.bx,B=D.map.books;putMap('books',{...B,[id]:{...B[id],off:1}});undo=()=>{putMap('books',{...D.map.books,[id]:{...D.map.books[id],off:0}});render()};toast('교재를 지웠어요. 적은 문제에는 이름이 남아요.','되돌리기');bookEdit();return list()}
+  if(x.bx){const id=x.bx,B=D.map.books;putMap('books',{...B,[id]:{...B[id],off:1}});undo=()=>{putMap('books',{...D.map.books,[id]:{...D.map.books[id],off:0}});render()};toast('지웠어요. 적은 문제에는 이름이 남아요.','되돌리기');bookEdit();return list()}
   if(x.bf!==undefined){bf[NB[nb].s]=x.bf;return all()}
   if(x.ref)return openRef(x.ref);
   if(x.gt){gt[NB[nb].s]=+x.gt;ls.set('gt',gt);guide();return scrollTo(0,0)}
@@ -1079,7 +1090,7 @@ document.addEventListener('click',e=>{
   if(x.menu!==undefined){const a=items(),i=a.indexOf(it),at=()=>items().findIndex(z=>z.id==it.id),mv=n=>()=>{const j=at(),[z]=items().splice(j,1);items().splice(j+n,0,z);touch();list()},o=[];
     if(NB[nb].r&&it.s?.length&&!it.mv&&!it.end)o.push(['백지에서 못 떠올림 (✕)',()=>change(coll(),date,it.id,i=>{if(!i.r&&i.s.slice(-2).join('')=='(✕)(✕)'){i.s=[...i.s,'(✕)'];i.td=now();return'(✕)가 3번이에요. 오늘 해설 없이 다시 풀고 결과를 눌러요.'}move(coll(),date,i,[...i.s,...(i.r?[i.r]:[]),'(✕)']);i.r??='(✕)';return'(✕)를 붙여 오늘 날짜로 옮겼어요.'})]);
     if(NB[nb].r&&it.r)o.push(['다시 푼 결과 지우기',()=>change(coll(),date,it.id,i=>{if(i.mv)unmove(coll(),i);for(const k of['r','rt','end','mv'])delete i[k];return'결과를 지웠어요.'})]);
-    if(hasPos(NB[nb],it.kind))o.push(['교재 바꾸기',()=>{const z=v=>()=>{const y=find(it.id);if(!y)return;y.bk=v;touch();list()},B=books();if(!B.length)return bookEdit();setTimeout(()=>pop(b,[...B.map(x=>[x.n,z(x.id)]),['교재 없음',z('')]]))}]);if(it.kind!='w'&&!/[rhf]$|^ew$/.test(nb))o.push([nb=='kd'&&it.kind!='p'?'오늘 날짜로 다시 적기':'오늘 날짜로 옮기기',()=>carry(find(it.id))]);if(NB[nb].g&&/q|mv/.test(it.kind)&&it.name)o.push(['교정만 오늘 다시 적기',()=>carry(find(it.id),1)]);
+    if(hasPos(NB[nb],it.kind))o.push(['교재 바꾸기',()=>{const z=v=>()=>{const y=find(it.id);if(!y)return;y.bk=v;touch();heads();list()},B=books();if(!B.length){bkT='';return bookEdit()}setTimeout(()=>pop(b,[...B.map(x=>[x.n,z(x.id)]),['교재 없음',z('')]]))}]);if(it.kind!='w'&&!/[rhf]$|^ew$/.test(nb))o.push([nb=='kd'&&it.kind!='p'?'오늘 날짜로 다시 적기':'오늘 날짜로 옮기기',()=>carry(find(it.id))]);if(NB[nb].g&&/q|mv/.test(it.kind)&&it.name)o.push(['교정만 오늘 다시 적기',()=>carry(find(it.id),1)]);
     if(i)o.push(['위로',mv(-1)]);if(i<a.length-1)o.push(['아래로',mv(1)]);
     o.push(['지우기',()=>{const c=coll(),d=date,j=at(),[z]=items().splice(j,1);touch();undo=()=>{D[c][d].items.splice(j,0,z);touch(c,d);render()};toast('지웠어요.','되돌리기');render()}]);return pop(b,o)}
 });
