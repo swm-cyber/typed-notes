@@ -1,6 +1,6 @@
 {
- "name": "타자 노트",
- "short_name": "타자 노트",
+ "name": "노트",
+ "short_name": "노트",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",
