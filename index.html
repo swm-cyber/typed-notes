@@ -127,14 +127,12 @@ main{width:100%;max-width:1000px;margin:0 auto;padding:max(20px,env(safe-area-in
 #chk .go{display:block;height:60px;border-radius:16px;background:var(--band);color:var(--on);font-weight:700;font-size:18px}
 .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.big3 button{height:88px;border-radius:16px;background:var(--tile);font-size:27px;font-weight:700;color:var(--acc)}.big3 small{display:block;font-size:13px;color:var(--mut);font-weight:500}
 
-/* 모아 보기 */
+/* 목록 */
 #all{padding-bottom:80px}
 #q{width:100%;height:52px;border-radius:14px;background:var(--tile);padding:0 18px;margin-top:20px;font-size:17px;font-weight:600}
 h2{font-size:19px;font-weight:700;letter-spacing:-.03em;line-height:1.3;margin:32px 0 2px}#all p{color:var(--mut);margin:0 0 10px;font-size:15px}
 .bars{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7em;gap:8px 12px;align-items:center;font-weight:600;background:var(--tile);border-radius:16px;padding:16px 18px}
 .bars i{height:22px;border-radius:7px;background:var(--band);min-width:4px;display:block}.bars small{color:var(--mut);font-weight:500;font-size:14px}
-.tb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 28px;background:var(--tile);border-radius:16px;padding:8px 18px}
-.tb>*{padding:8px 0}.tb b{text-align:right;font-size:18px;font-weight:700;letter-spacing:0}.tb small{text-align:right;color:var(--mut);font-size:15px;align-self:center}
 .li{display:flex;gap:2px 12px;align-items:center;flex-wrap:wrap;background:var(--tile);border-radius:13px;padding:11px 16px;min-height:48px;width:100%;text-align:left;margin-bottom:6px}
 .li b{font-weight:600}.li small{color:var(--mut);font-size:14px}.li .to{margin-left:auto}.li p{flex-basis:100%;color:var(--ink)!important;margin:2px 0!important;font-size:16px!important}
 .wk{font-size:14px;color:var(--mut);font-weight:600;margin:18px 2px 8px}.now,.li .now{color:var(--acc);font-weight:600}
@@ -196,7 +194,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .nb{font-size:15px;line-height:1.5;color:var(--acc);font-weight:600;padding-top:7px}.nb b{font-weight:700}[data-live]:empty{display:none}
 .nt0{font-size:15px;color:var(--mut)}.gt1{display:block;font-size:15px;color:var(--mut);padding-top:6px}
 .gp{background:var(--tint);border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.5}.gp p{padding:3px 0}
-.sum{background:var(--tint);border-radius:14px;padding:12px 16px}.sum+p{margin-top:4px!important}
+.sum{background:var(--tint);border-radius:14px;padding:12px 16px}.sum+p{margin-top:4px!important}#all .sum+.foc{margin-top:16px}
 .wl{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:0 12px;padding:9px 0 0;margin-top:9px;border-top:1px solid color-mix(in srgb,var(--acc) 16%,transparent);font-size:15px}.wl>span{color:var(--mut)}.wl small{color:var(--mut);font-size:14px}.sum>.wl:first-child{border:0;margin:0;padding:0}
 .li .at{flex-basis:100%;letter-spacing:0}
 /* 기준 */
@@ -252,7 +250,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
   <main>
     <div class="top">
       <nav id="subs" aria-label="과목"></nav>
-      <div class="steps"><button type="button" class="step" id="st1" aria-pressed="true">쓰기</button><button type="button" class="step" id="look" aria-pressed="false">모아 보기</button><button type="button" class="step" id="st3" aria-pressed="false">통계</button><button type="button" class="step" id="st4" aria-pressed="false">기준</button></div>
+      <div class="steps"><button type="button" class="step" id="st1" aria-pressed="true">쓰기</button><button type="button" class="step" id="look" aria-pressed="false">목록</button><button type="button" class="step" id="st3" aria-pressed="false">통계</button><button type="button" class="step" id="st4" aria-pressed="false">기준</button></div>
     </div>
     <div id="todo" role="group" aria-label="DAILY, 오늘 할 것" hidden></div>
     <nav id="nbs2" aria-label="노트 고르기"></nav>
@@ -316,7 +314,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
   <div class="modal-head"><h2 id="dt3">사용 팁</h2><button type="button" class="modal-close" data-close aria-label="닫기">×</button></div>
   <div class="modal-body"><ul class="tips">
     <li><b>아이패드에서는 홈 화면에 추가해서 써요</b>사파리에서 공유 → 홈 화면에 추가. 노트는 그 앱에서만 적어요.</li>
-    <li><b>손으로 쓰는 노트는 세 가지예요</b>연습 노트(수·과·사, 종이)<br>개념 설명(수·과·사, 애플펜슬)<br>백지 복습(국·수·과·사, 애플펜슬)<br>나머지는 모두 이 앱에 적어요.</li>
+    <li><b>수기 노트는 세 가지예요</b>연습 노트(수·과·사)<br>개념 설명(수·과·사)<br>백지 복습(국·수·과·사)<br>나머지는 모두 이 앱에 적어요.</li>
     <li><b>일요일마다 백업해요</b>노트는 이 기기 안에만 있어요.</li>
     <li><b>단어 확인은 자판으로도 돼요</b>스페이스로 뜻을 열고 1 ○, 2 △, 3 ✕.</li>
     <li><b>태그나 포장이 헷갈리면 “기준”을 눌러요</b>핵심이 바로 나오고, “자세히”를 누르면 지침서 전문이 나와요.</li>
@@ -833,7 +831,6 @@ const krRate=(f,t)=>{const a=flat('kr').filter(i=>i.t>f&&i.t<=t&&i.s?.[0]),r=x=>
 function engWeek({a,z}){const W0=flat('ew'),m=i=>W0.filter(x=>x.c?.[i]&&x.cd?.[i]>=a&&x.cd[i]<=z),q=(l,i,ok)=>l.length?l.filter(x=>ok.includes(x.c[i])).length/l.length:null,E=flat('er').filter(i=>i.d>=a&&i.d<=z),u=E.map(i=>parseFloat(i.ul)).filter(x=>x>=0);
   return{a,z,p1:q(m(1),1,'○△'),p7:q(m(2),2,'○'),p28:q(m(3),3,'○'),mv:W0.filter(x=>x.from&&x.d>=a&&x.d<=z).length,grad:W0.filter(x=>x.c?.[3]=='○'&&x.cd[3]<=z).length,ul:u.length?(u.reduce((p,c)=>p+c)/u.length).toFixed(1)+'개':'–',tags:tally(E.flatMap(i=>i.tags||[]))}}
 function recWeek({a,z},c=coll()){const o={n:0,x:0,t:0,s1:0,s2:0,ai:0},nx=[0,0];for(const d in D[c])if(d>=a&&d<=z){const p=D[c][d],u=auto(c,d),v=k=>k=='x'||k=='t'?Math.max(+p[k]||0,u[k]):+p[k]||0;for(const k of['n','x','t','s1','s2'])o[k]+=v(k);if(v('n')){nx[0]+=v('n');nx[1]+=v('x')}o.ai+=p.items.filter(i=>!i.from&&i.s?.[0]=='✕'&&i.lv=='AI').length}{const w=flat(c[0]+'f').filter(i=>i.d>=a&&i.d<=z);o.s1+=w.filter(i=>i.kind=='a').length;o.s2+=w.filter(i=>i.kind=='e').length}o.r=nx[0]?nx[1]/nx[0]:null;return o}
-const tb=(R,h=['이번 주','지난주'])=>`<div class="tb"><span></span><small>${h[0]}</small><small>${h[1]}</small>${R.map(([l,a,b])=>`<span>${l}</span><b>${a}</b><small>${b}</small>`).join('')}</div>`;
 
 /* ---------- 통계: 적은 것에서 저절로 센다 ---------- */
 let per='w',at=now(),pick={};
@@ -845,13 +842,17 @@ const KEY={수학:'m',과학:'s',사회:'o'};
 function measure(s,a,z){
   const inr=c=>flat(c).filter(i=>i.d>=a&&i.d<=z),rate=(l,f)=>l.length?l.filter(f).length/l.length:null,N=(l,v)=>({l,v}),P=(l,v)=>({l,v,p:1});let m,tags,n,x;
   if(s=='국어'){const R=inr('kr').filter(i=>i.s?.[0]),K=inr('kd'),o=i=>i.s[0]=='○';n=R.length;x=rate(R,i=>i.s[0]=='✕');tags=K.flatMap(cnt);
-    m=[P('○ 비율',rate(R,o)),P('★ 문항 ○ 비율',rate(R.filter(i=>i.star),o)),P('5분 재고민으로 맞힌 비율',rate(R.filter(i=>i.s[0]=='✕'&&i.s[1]),i=>i.s[1]=='○')),N('채점한 문항',n),N('새 교정',names('kd').filter(q=>q.d>=a&&q.d<=z).length),N('다시 적은 교정',K.filter(i=>i.kind=='re'&&!i.d28).length),N('재위반',K.filter(i=>i.re).length),N('적은 어휘·문법',inr('kv').filter(i=>i.name).length)]}
+    m=[P('○ 비율',rate(R,o)),P('★ 문항 ○ 비율',rate(R.filter(i=>i.star),o)),P('5분 재고민으로 맞힌 비율',rate(R.filter(i=>i.s[0]=='✕'&&i.s[1]),i=>i.s[1]=='○')),N('채점한 문항',n),N('새 교정',names('kd').filter(q=>q.d>=a&&q.d<=z).length),N('다시 적은 교정',K.filter(i=>i.kind=='re'&&!i.d28).length),N('재위반',K.filter(i=>i.re).length),N('적은 어휘·문법',inr('kv').filter(i=>i.name).length),...hardM('kh',{a,z})]}
   else if(s=='영어'){const w=inr('ew').filter(i=>i.w),A=flat('ew'),q=(i,ok)=>rate(A.filter(k=>k.c?.[i]&&k.cd?.[i]>=a&&k.cd[i]<=z),k=>ok.includes(k.c[i])),E=inr('er').filter(i=>i.s?.[0]),u=inr('er').map(i=>parseFloat(i.ul)).filter(v=>v>=0);n=E.length;x=rate(E,i=>i.s[0]=='✕');tags=E.flatMap(i=>i.tags||[]);
     m=[P('아침 통과율',q(1,'○△')),P('7일 뒤 통과율',q(2,'○')),P('28일 뒤 통과율',q(3,'○')),N('새 단어',w.filter(i=>!i.from).length),N('옮긴 단어',w.filter(i=>i.from).length),N('졸업한 단어',A.filter(k=>k.c?.[3]=='○'&&k.cd?.[3]>=a&&k.cd[3]<=z).length),{l:'지문당 밑줄 수',v:u.length?u.reduce((p,c)=>p+c)/u.length:null,f:1},N('푼 문항',n),P('문항 ○ 비율',rate(E,i=>i.s[0]=='○'))]}
   else{const k=KEY[s],R=recWeek({a,z},k+'r'),F=flat(k+'r').filter(i=>i.rt>=a&&i.rt<=z);n=R.n;x=R.r;tags=inr(k+'i').flatMap(cnt);for(const d in D[k+'i'])if(d>=a&&d<=z)for(let i=0;i<(D[k+'i'][d].gae||0);i++)tags.push('개');
-    m=[P('✕ 비율',R.r),P('고난도: 풀기 전 한 줄 ○ 비율',hardWeek(k+'h',{a,z}).p),P('다시 풀기 통과율',rate(F,i=>i.r=='○')),N('푼 문제',R.n),N('✕',R.x),N('△',R.t),N('다시 푼 문제',F.length),N('느림 첫 행동',R.s1),N('느림 실행',R.s2),N('AI 참조한 ✕',R.ai),N('적은 개념',inr(k+'c').filter(i=>i.name).length)]}
+    m=[P('✕ 비율',R.r),P('고난도: 풀기 전 한 줄 ○ 비율',hardWeek(k+'h',{a,z}).p),P('다시 풀기 통과율',rate(F,i=>i.r=='○')),N('푼 문제',R.n),N('✕',R.x),N('△',R.t),N('다시 푼 문제',F.length),N('느림 첫 행동',R.s1),N('느림 실행',R.s2),N('AI 참조한 ✕',R.ai),N('적은 개념',inr(k+'c').filter(i=>i.name).length),...hardM(k+'h',{a,z})]}
   const days=new Set(Object.values(NB).filter(v=>v.s==s).flatMap(v=>Object.keys(D[v.c]||{}).filter(d=>d>=a&&d<=z&&D[v.c][d].items?.length))).size;
   return{m,tags:tally(tags),n,x,days}}
+const hardM=(c,R)=>{const h=hardWeek(c,R);return[{l:'고난도: 적은 문제',v:h.n},{l:'고난도: 처음 ○ 비율',v:h.o,p:1}]};
+const inNb=(k,f)=>{const o=nb;nb=k;try{return f()}finally{nb=o}};
+/* 주간 통계 아래에 붙는 안내. 국어는 주간 점검에서 끊어 세므로 이번 주에만 보인다 */
+function wkBox(s){if(per!='w')return'';const[a,z]=span2('w',at),i=KEY[s]&&KEY[s]+'i',t=i?inNb(i,()=>weekInfo(z)):s=='국어'&&a==sun(now())?inNb('kd',()=>krInfo(Infinity)):'';return t?`<h2>주간 점검에서 볼 것</h2>${s=='국어'?'<p>지난 주간 점검 뒤로</p>':''}<div class="sum">${t}</div>`:''}
 const fmt=q=>q.v==null?'–':q.p?pc(q.v):q.f?q.v.toFixed(1):q.v;
 function stats(){
   const s=NB[nb].s,cnt8={d:7,w:8,m:6}[per],A=Array.from({length:cnt8},(_,i)=>shift(per,at,i-cnt8+1)),S=A.map(d=>measure(s,...span2(per,d))),cur=S.at(-1),prev=S.at(-2),k=pick[s]??0,q=cur.m[k],V=S.map(o=>o.m[k]),mx=q.p?1:Math.max(1,...V.map(v=>v.v||0)),nx=shift(per,at,1);
@@ -859,7 +860,7 @@ function stats(){
   $('#all').innerHTML=`<div class="sth"><div class="steps">${Object.entries(PN).map(([p,v])=>`<button class="step" data-per="${p}" aria-pressed="${p==per}">${v[0]}</button>`).join('')}</div><div class="rg">${nav(shift(per,at,-1),'이전','M15 5l-7 7 7 7')}<b>${sname(per,at)}</b>${nav(nx>now()?now():nx,'다음','M9 5l7 7-7 7',span2(per,nx)[0]>now())}</div></div>
   <div class="cht"><div class="nm">${s} · ${q.l}</div><div class="v">${fmt(q)}<small>${PN[per][1]} ${fmt(prev.m[k])}</small></div><div class="cols">${A.map((d,i)=>`<button data-at="${d}" ${i==A.length-1?'aria-current="true"':''} aria-label="${sname(per,d)} ${q.l} ${fmt(V[i])}" title="${sname(per,d)}"><em>${V[i].v==null?'':fmt(V[i])}</em><span class="pl">${V[i].v?`<i style="height:${Math.max(3,V[i].v/mx*100)}%"></i>`:''}</span><span>${per=='m'?+d.slice(5,7)+'월':per=='w'?md(span2('w',d)[0]):md(d)}</span></button>`).join('')}</div></div>
   <div class="mt"><div class="hd"><span>누르면 위 그래프가 바뀌어요</span><span>${PN[per][2]}</span><span>${PN[per][1]}</span></div>${cur.m.map((o,i)=>`<button data-mt="${i}" aria-pressed="${i==k}"><span>${o.l}</span><b>${fmt(o)}</b><small>${fmt(prev.m[i])}</small></button>`).join('')}</div>
-  <h2>태그</h2>${bars(cur.tags,prev.tags,PN[per][1])}${s=='국어'&&per=='w'?focBox(plus(span2('w',at)[0],7)):''}
+  <h2>태그</h2>${bars(cur.tags,prev.tags,PN[per][1])}<p>${bt({국어:'kw1 kw2',영어:'et1 et2',수학:'mw1',과학:'mw1',사회:'ow1'}[s],'태그와 점검 기준')}</p>${wkBox(s)}${s=='국어'&&per=='w'?focBox(plus(span2('w',at)[0],7)):''}
   <h2>전 과목</h2><p>${sname(per,at)}</p><div class="ov"><div class="hd"><span></span><span>푼 문제</span><span>✕ 비율</span><span>적은 날</span></div>${Object.keys(COL).map(t=>{const o=measure(t,...span2(per,at));return`<div><span>${t}</span><span>${o.n}</span><span>${pc(o.x)}</span><span>${o.days}일</span></div>`}).join('')}</div>
   <button class="pill" id="exS" style="margin-top:26px">${PN[per][2]} 노트와 통계 내보내기</button>`;
 }
@@ -960,7 +961,7 @@ function cal(el,v,lab,pickD,reset,mark){calS={el,v,m:v.slice(0,8)+'01',lab,pickD
 function drawCal(){const C=calS,a=plus(C.m,-((pd(C.m).getDay()+6)%7)),p=$('#pop'),nx=shift('m',C.m,1),n=Math.ceil(((pd(C.m).getDay()+6)%7+pd(plus(nx,-1)).getDate())/7)*7;
   p.innerHTML=`<div class="cal"><div class="row"><button class="ib" data-cm="-1" aria-label="지난달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${C.m.slice(0,4)}년 ${+C.m.slice(5,7)}월</b><button class="ib" data-cm="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="g">${[...'월화수목금토일'].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:n},(_,i)=>{const d=plus(a,i);return`<button data-cd="${d}" class="${d.slice(0,7)!=C.m.slice(0,7)?'out':''} ${C.mark?.(d)?'has':''} ${d==now()?'td':''}" ${d==C.v?'aria-current="date"':''} aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일">${+d.slice(8)}</button>`}).join('')}</div><button class="go" data-cr>${C.lab}</button></div>`;p.hidden=false}
 
-/* ---------- 모아 보기 ---------- */
+/* ---------- 목록: 적은 것을 찾아서 다시 본다. 개수와 비율은 통계에만 둔다 ---------- */
 const flat=(c=coll())=>Object.keys(D[c]||{}).sort().flatMap(d=>D[c][d].items.map(it=>({...it,d})));
 const tally=a=>{const o={};a.forEach(t=>o[t]=(o[t]||0)+1);return Object.entries(o).sort((x,y)=>y[1]-x[1])};
 const cnt=it=>it.kind=='q'?it.tags||[]:it.kind=='mv'?it.ntags||[]:[];
@@ -987,16 +988,14 @@ function all(){
   const BB=hasPos(N)?books():[],bs=BB.some(b=>b.id==bf[N.s])?bf[N.s]:'';
   if(BB.length)h+=`<div class="pills bkf"><button type="button" class="pill" data-bf="" aria-pressed="${!bs}">전체</button>${BB.map(b=>`<button type="button" class="pill" data-bf="${b.id}" aria-pressed="${b.id==bs}">${esc(b.n)}</button>`).join('')}</div>`;
   if(bs){const L=flat().filter(i=>i.bk==bs).map(fixLoc).sort((x,y)=>(+x.pg||0)-(+y.pg||0)||(+x.no||0)-(+y.no||0));h+=`<h2>${esc(bn({bk:bs}))} ${L.length}개</h2><p>쪽 순서예요. 누르면 적은 날로 가요.</p>${L.slice(0,400).map(i=>go(i.d,title({...i,bk:''}),`<small>${esc([...(i.tags||[]),i.fs,i.pack].filter(Boolean).join(' '))}</small>`)).join('')||'<p>아직 없어요.</p>'}`;$('#all').innerHTML=h+'</div>';return search()}
-  if(/f$/.test(nb)){const A=range(0),B=range(1),a=slow(N.c,A.a,A.z),b=slow(N.c,B.a,B.z),L=flat().filter(i=>i.kind=='e'&&!(i.ok?.[0]&&i.ok[1])).reverse();h+=`<h2>느림</h2><p>${md(A.a)} 일 ~ ${md(A.z)} 토</p>${tb([['첫 행동',a.a,b.a],['실행',a.e,b.e]])}<p>더 많은 쪽이 다음 주 훈련이에요. ${bt(nb[0]=='o'?'oq':'mq','하는 법')}</p><h2>아직 두 번 성공 못 한 문제</h2>${L.slice(0,100).map(i=>go(i.d,wh(i),`<small>성공 ${i.ok?.[0]?1:0}/2</small>`)).join('')||'<p>없어요.</p>'}`}
-  if(nb=='kd'){const a=weekly(),b=weekly(Infinity,1);h+=`<h2>태그 집계</h2><p>지난 주간 점검 뒤로</p>${bars(a.tags,b.tags)}`;const w=krInfo(Infinity);if(w)h+=`<div class="sum">${w}</div>`;h+=focBox(nextW(now()));h+=`<p>${bt('kw1 kw2','주간 점검 기준')}</p>`}
-  if(nb=='kr'){const a=krRate(...span()),b=krRate(...span(Infinity,1)),L=flat().filter(no1).reverse();h+=`<h2>○ 비율</h2><p>지난 주간 점검 뒤로</p>${tb([['○ 비율',pc(a.r),pc(b.r)],['★ 문항 ○ 비율',pc(a.sr),pc(b.sr)],['채점한 문항',a.n,b.n]],['이번','지난번'])}<h2>△·✕ 문항</h2><p>최근 것부터예요.</p>${L.slice(0,200).map(i=>go(i.d,title(i))).join('')||'<p>아직 없어요.</p>'}`}
-  if(nb=='er'){const a=engWeek(range(0)),b=engWeek(range(1)),L=flat().filter(no1).reverse();h+=`<h2>태그 집계</h2><p>${md(a.a)} 일 ~ ${md(a.z)} 토</p>${bars(a.tags,b.tags)}<p>${bt('et1 et2','태그 기준')}</p><h2>지문당 밑줄 수</h2>${tb([['평균',a.ul,b.ul]])}<h2>△·✕ 문항</h2><p>최근 것부터예요.</p>${L.slice(0,200).map(i=>go(i.d,title(i),`<small>${(i.tags||[]).join(' ')}</small>`)).join('')||'<p>아직 없어요.</p>'}`}
-  if(nb=='ew'){const a=engWeek(range(0)),b=engWeek(range(1)),m={};flat().forEach(x=>{const k=(x.w||'').trim();if(k&&x.from)(m[k.toLowerCase()]??=[]).push(x)});const L=Object.values(m).filter(v=>v.length>1).sort((x,y)=>y.length-x.length);
-    h+=`<h2>통과율</h2><p>${md(a.a)} 일 ~ ${md(a.z)} 토</p>${tb([['아침 (1일 뒤)',pc(a.p1),pc(b.p1)],['7일 뒤',pc(a.p7),pc(b.p7)],['28일 뒤',pc(a.p28),pc(b.p28)],['졸업 단어',a.grad,b.grad]])}<h2>여러 번 옮긴 단어</h2>${L.slice(0,100).map(v=>go(v.at(-1).d,v.at(-1).w,`<small>${esc(v.at(-1).m||'')}</small><span class="badge">${v.length}번 옮김</span>`)).join('')||'<p>아직 없어요.</p>'}`}
-  if(N.r){const A=range(0),a=recWeek(A),b=recWeek(range(1)),F=flat(),P=Object.keys(D[N.c]||{}).sort().filter(d=>waiting(N.c,d).length),st=F.filter(i=>i.end=='멈춤'&&!i.mv),dn=F.filter(i=>(i.r=='○'||i.end=='△3'||i.end=='분석 완료')&&i.rt>=A.a&&i.rt<=A.z);
-    h+=`<h2>세어 보기</h2><p>${md(A.a)} 일 ~ ${md(A.z)} 토</p>${tb([['푼 문제',a.n,b.n],['✕',a.x,b.x],['✕ 비율',pc(a.r),pc(b.r)],['△',a.t,b.t],['느림 첫 행동 / 실행',a.s1+' / '+a.s2,b.s1+' / '+b.s2],['AI 참조한 ✕',a.ai,b.ai]])}<h2>다시 풀 날</h2>${P.map(d=>go(d,`${md(rd(N.c,d))} ${wd(rd(N.c,d))}`,`<small class="${rd(N.c,d)<=now()?'now':''}">${waiting(N.c,d).length}개${rd(N.c,d)<=now()?' · 풀 차례':''}</small>`)).join('')||'<p>기다리는 문제가 없어요.</p>'}<h2>이번 주에 끝난 문제</h2><p>일요일에 발상만 한 번 더</p>${dn.map(i=>go(i.d,wh(i),`<small>${i.end||'○ 통과'}</small>`)).join('')||'<p>아직 없어요.</p>'}${st.length?`<h2>멈춘 문제</h2><p>해결한 날에 오늘로 옮겨요.</p>${st.map(i=>go(i.d,wh(i),`<small>${sd(i.s)}</small>`)).join('')}`:''}`}
-  if(N.g){const a=range(0),b=range(1);h+=`<h2>태그 집계</h2><p>${md(a.a)} 일 ~ ${md(a.z)} 토</p>${bars(a.tags,b.tags)}`;
-    const w=weekInfo(now());if(w)h+=`<div class="sum">${w}</div>`;h+=`<p>${bt(WS[nb][0],'세어 보기 기준')}</p>`;
+  if(/f$/.test(nb)){const L=flat().filter(i=>i.kind=='e'&&!(i.ok?.[0]&&i.ok[1])).reverse();h+=`<h2>아직 두 번 성공 못 한 문제</h2>${L.slice(0,100).map(i=>go(i.d,wh(i),`<small>성공 ${i.ok?.[0]?1:0}/2</small>`)).join('')||'<p>없어요.</p>'}`}
+  if(nb=='kr'){const L=flat().filter(no1).reverse();h+=`<h2>△·✕ 문항</h2><p>최근 것부터예요.</p>${L.slice(0,200).map(i=>go(i.d,title(i))).join('')||'<p>아직 없어요.</p>'}`}
+  if(nb=='er'){const L=flat().filter(no1).reverse();h+=`<h2>△·✕ 문항</h2><p>최근 것부터예요.</p>${L.slice(0,200).map(i=>go(i.d,title(i),`<small>${(i.tags||[]).join(' ')}</small>`)).join('')||'<p>아직 없어요.</p>'}`}
+  if(nb=='ew'){const m={};flat().forEach(x=>{const k=(x.w||'').trim();if(k&&x.from)(m[k.toLowerCase()]??=[]).push(x)});const L=Object.values(m).filter(v=>v.length>1).sort((x,y)=>y.length-x.length);
+    h+=`<h2>여러 번 옮긴 단어</h2>${L.slice(0,100).map(v=>go(v.at(-1).d,v.at(-1).w,`<small>${esc(v.at(-1).m||'')}</small><span class="badge">${v.length}번 옮김</span>`)).join('')||'<p>아직 없어요.</p>'}`}
+  if(N.r){const A=range(0),F=flat(),P=Object.keys(D[N.c]||{}).sort().filter(d=>waiting(N.c,d).length),st=F.filter(i=>i.end=='멈춤'&&!i.mv),dn=F.filter(i=>(i.r=='○'||i.end=='△3'||i.end=='분석 완료')&&i.rt>=A.a&&i.rt<=A.z);
+    h+=`<h2>다시 풀 날</h2>${P.map(d=>go(d,`${md(rd(N.c,d))} ${wd(rd(N.c,d))}`,`<small class="${rd(N.c,d)<=now()?'now':''}">${waiting(N.c,d).length}개${rd(N.c,d)<=now()?' · 풀 차례':''}</small>`)).join('')||'<p>기다리는 문제가 없어요.</p>'}<h2>이번 주에 끝난 문제</h2><p>일요일에 발상만 한 번 더</p>${dn.map(i=>go(i.d,wh(i),`<small>${i.end||'○ 통과'}</small>`)).join('')||'<p>아직 없어요.</p>'}${st.length?`<h2>멈춘 문제</h2><p>해결한 날에 오늘로 옮겨요.</p>${st.map(i=>go(i.d,wh(i),`<small>${sd(i.s)}</small>`)).join('')}`:''}`}
+  if(N.g){
     const L=Object.values(labels()).sort((x,y)=>y.at.length-x.at.length);
     h+=`<h2>원리 이름표 색인</h2><p>2번째면 비슷한 문제 1개, 3번째면 원리 정리</p>${L.map(x=>go(x.d,x.k,`<small>${x.at.length}번</small>${x.p?'<span class="badge">원리 정리 있음</span>':x.at.length>2?'<span class="badge">원리 정리할 차례</span>':x.at.length==2?'<span class="badge">비슷한 문제 1개</span>':''}${x.at.length?`<small class="at">${x.at.map(([d,n])=>md(d)+' '+(n?circ(n):'')).join(' · ')}</small>`:''}`)).join('')||'<p>아직 없어요.</p>'}`;
     const al=flat().filter(i=>i.kind=='a').reverse();if(al.length)h+=`<h2>별해</h2>${al.slice(0,60).map(i=>go(i.d,title(i),`<small>${esc((i.idea||'').slice(0,60))}</small>`)).join('')}`}
@@ -1007,8 +1006,8 @@ function all(){
     h+=`<h2>다시 해석할 문장</h2><p>가리기를 켜면 표시 없이 보여요.</p>${o.map(i=>go(i.d,i.sent,`<small class="${due(i.d)<=now()?'now':''}">${md(due(i.d))} 금${due(i.d)<=now()?' 볼 차례':''}</small>`)).join('')||'<p>기다리는 문장이 없어요.</p>'}<h2>자주 막히는 문법</h2><p>3번이면 다음 주 문법으로</p>${t.map(([k,n])=>`<div class="li"><b>${k} ${GR[k-1]}</b><small>${n}번</small>${n>2?'<span class="badge">다음 주에 다시</span>':''}</div>`).join('')||'<p>아직 없어요.</p>'}`}
   if(N.kinds.i){const a=flat().filter(i=>i.name),L={};a.forEach(i=>(L[i.name.trim()]??=[]).push(i));const E=Object.entries(L).sort((x,y)=>y[1].length-x[1].length||(x[1].at(-1).d<y[1].at(-1).d?1:-1));
     h+=`<h2>적은 이름 ${E.length}개</h2><p>여러 번 옮긴 것부터</p>${E.slice(0,300).map(([k,v])=>go(v.at(-1).d,(v.at(-1).unit?`[${v.at(-1).unit}] `:'')+k,v.length>1?`<small>${v.length}번 적음</small>`:'')).join('')}${E.length>300?'<p>300개까지 보여요. 나머지는 위에서 찾아요.</p>':''}`}
-  if(HKEY[nb]){const mk=HKEY[nb],v=D.map?.[mk]||{},A=autoMap(),a=hardWeek(N.c,range(0)),b=hardWeek(N.c,range(1));
-    h+=`<h2>세어 보기</h2>${tb([['적은 문제',a.n,b.n],['처음 ○ 비율',pc(a.o),pc(b.o)],...(nb=='kh'?[]:[['풀기 전 한 줄 ○ 비율',pc(a.p),pc(b.p)]]),['가장 많은 포장 (△·✕)',a.pk[0]?a.pk[0].join(' '):'–',b.pk[0]?b.pk[0].join(' '):'–']])}<h2>포장 지도</h2><p>고난도 노트에 적으면 저절로 찍혀요. 칸을 눌러 더 찍을 수도 있어요. · 못 넘음, ○ 맞힘, * 평가원. ○ 2개면 돌파 ${bt(PREF[nb],'포장 표')}</p>${MAP[mk].map(([t,R,C],i)=>`<h2 style="font-size:17px;margin-top:14px">${t}</h2><div class="map"><table><tr><th></th>${C.map(c=>`<th>${c}</th>`).join('')}</tr>${R.map((r,y)=>`<tr><th>${r}</th>${C.map((c,x)=>{const k=i+'-'+y+'-'+x;return`<td><button data-m="${k}" data-a="${A[k]||''}" aria-label="${r} ${c}">${esc((v[k]||'')+(A[k]||''))}</button></td>`}).join('')}</tr>`).join('')}</table></div>`).join('')}`}
+  if(HKEY[nb]){const mk=HKEY[nb],v=D.map?.[mk]||{},A=autoMap();
+    h+=`<h2>포장 지도</h2><p>고난도 노트에 적으면 저절로 찍혀요. 칸을 눌러 더 찍을 수도 있어요. · 못 넘음, ○ 맞힘, * 평가원. ○ 2개면 돌파 ${bt(PREF[nb],'포장 표')}</p>${MAP[mk].map(([t,R,C],i)=>`<h2 style="font-size:17px;margin-top:14px">${t}</h2><div class="map"><table><tr><th></th>${C.map(c=>`<th>${c}</th>`).join('')}</tr>${R.map((r,y)=>`<tr><th>${r}</th>${C.map((c,x)=>{const k=i+'-'+y+'-'+x;return`<td><button data-m="${k}" data-a="${A[k]||''}" aria-label="${r} ${c}">${esc((v[k]||'')+(A[k]||''))}</button></td>`}).join('')}</tr>`).join('')}</table></div>`).join('')}`}
   $('#all').innerHTML=h+'</div>';search();
 }
 function search(){const q=$('#q').value.trim().toLowerCase(),r=q?flat().filter(i=>has(i,q)).reverse():[];$('#sum').hidden=!!q;$('#found').innerHTML=q?`<h2>${r.length}개 찾음</h2>${r.slice(0,200).map(i=>go(i.d,title(i),`<small>${esc((i.idea||i.act||i.mean||i.tr||i.why||i.m||'').slice(0,60))}</small>`)).join('')}`:''}
