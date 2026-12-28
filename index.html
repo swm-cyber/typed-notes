@@ -227,7 +227,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 #refModal{z-index:52}
 .dt,#all .dt{margin:4px 0 0}.dt summary,#all .dt summary{font-size:15px;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}.dt summary::-webkit-details-marker{display:none}.dt summary::after{content:' +';white-space:pre}.dt[open] summary::after{content:' −'}.dt>div{border-left:3px solid var(--line);padding:4px 0 4px 16px}
 .mkb{border-top:1px solid var(--line);margin-top:4px}.mkt{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:17px;padding:0 4px}.mkt svg{width:14px;height:9px;fill:none;stroke:var(--mut);stroke-width:2}.mkt[aria-expanded=true] svg{transform:rotate(180deg)}#head .f textarea{background:var(--tile)}#head .mkb p{margin:-4px 0 2px}.pg.nums{grid-template-columns:repeat(10,1fr)}.nums .po{justify-content:center;padding:0;min-height:48px}.nums .po>span{flex:none}.nums .po b{font-size:18px}.nums .po u{display:none}.tmv{font-size:30px!important;font-weight:700;color:var(--ink)!important;text-align:center}@media (max-width:600px){.pg.nums{grid-template-columns:repeat(6,1fr)}}
-#books{flex-wrap:wrap;gap:8px;margin-top:18px}#books[hidden]{display:none}#books>span{font-size:14px;color:var(--mut);font-weight:600;margin-right:2px}#books .pill[aria-pressed=true],.bkf .pill[aria-pressed=true]{background:var(--band);color:var(--on)}.bkf{margin:14px 0 4px}
+#books{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}#books[hidden]{display:none}#books>span{font-size:14px;font-weight:700;color:var(--mut);margin-right:2px}#books>small{font-size:14px;color:var(--mut)}#books .pill{min-height:42px;padding:0 13px}#books .pill[aria-pressed=true]{background:var(--tint);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}#books .add{background:none;color:var(--acc);padding:0 6px}.bkf .pill[aria-pressed=true]{background:var(--band);color:var(--on)}.bkf{margin:14px 0 4px}
 .bkh{font-size:18px;font-weight:700;margin:22px 0 4px;padding:0 4px}.bkh small{font-size:14px;color:var(--mut);font-weight:500;margin-left:8px}
 .cnt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:2px 4px}.cnt span{margin:0;font-size:17px;color:var(--ink)}.f.cnt>span{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:17px;color:var(--ink)}.cnt b{font-size:20px}.cnt small{font-size:14px;color:var(--mut)}
 .ans>span:not(.lb){margin-right:4px}.ans .tg{min-width:48px;height:48px;border-radius:24px;font-size:20px;position:relative}.ans .tg sup{position:absolute;top:6px;right:9px;font-size:11px;line-height:1}.f.l0{order:-1}.ans .sa{flex:1;min-width:0;background:var(--dot);border-radius:12px;padding:11px 14px;min-height:48px;font-size:17px}.exb{white-space:pre-wrap;background:var(--dot);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.7}
@@ -253,6 +253,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
       <div class="steps"><button type="button" class="step" id="st1" aria-pressed="true">쓰기</button><button type="button" class="step" id="look" aria-pressed="false">목록</button><button type="button" class="step" id="st3" aria-pressed="false">통계</button><button type="button" class="step" id="st4" aria-pressed="false">기준</button></div>
     </div>
     <div id="todo" role="group" aria-label="DAILY, 오늘 할 것" hidden></div>
+    <div id="books" role="group" aria-label="교재와 모의고사" hidden></div>
     <nav id="nbs2" aria-label="노트 고르기"></nav>
     <p class="notice" id="nojs"><b>여기서는 노트가 안 켜져요.</b> 파일 앱 미리보기 말고, 브라우저나 홈 화면 앱에서 열어 주세요.</p>
     <p class="notice" id="warn" hidden>이 브라우저에는 저장할 수 없어요. 창을 닫으면 적은 것이 사라져요. 사생활 보호 모드라면 일반 창에서 열어 주세요.</p>
@@ -271,7 +272,6 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
       <div id="head" class="fs" hidden></div>
       <div id="gae" class="row" hidden></div>
       <div id="top"></div>
-      <div id="books" class="row" hidden></div>
       <div id="list"></div>
     </div>
     <div id="chk" hidden></div>
@@ -713,7 +713,7 @@ function render(){
   const ok=ready[N.c];$('#wait').hidden=!!ok;$('#add').hidden=!ok||look||!!chk||!!only;$('#write').hidden=!ok||look||!!chk;$('#chk').hidden=!ok||!chk;$('#all').hidden=!ok||!look;
   document.body.classList.toggle('cov',cover);
   if(!ok)return stat();
-  addBar();
+  bookBar();
   if(chk)drawChk();else{week();list()}if(look=='st')stats();else if(look=='ref')guide();else if(look)all();stat();
 }
 const find=id=>items().find(i=>i.id==id);
@@ -875,8 +875,9 @@ const curBook=()=>{const s=NB[nb].s,B=books(s);return B.some(b=>b.id==cb[s])?cb[
 const locked=k=>hasPos(NB[nb],k)&&!books().length;
 function addBar(){$('#add').innerHTML=Object.entries(NB[nb].kinds).map(([k,v],i)=>`<button data-add="${k}" class="${i?'':'primary'}" ${locked(k)?'aria-disabled="true"':''}>+ ${v.n}</button>`).join('')}
 const hasPos=(N,k)=>(k?[N.kinds[k]]:Object.values(N.kinds)).some(x=>x?.f.includes(POS));
-function bookBar(){addBar();const N=NB[nb],B=books(),c=curBook(),h=$('#books');h.hidden=!hasPos(N)||!!only;if(h.hidden)return;
-  h.innerHTML=`${B.length?'':'<span>교재나 모의고사를 만들면 문제를 적을 수 있어요.</span>'}${B.map(b=>`<button type="button" class="pill" data-bk="${b.id}" aria-pressed="${b.id==c}">${esc(b.n)}${b.m?'<small>모의고사</small>':''}</button>`).join('')}${B.length?'<button type="button" class="pill add" data-bkm>교재 관리</button>':'<button type="button" class="pill add" data-bkm>+ 교재 만들기</button><button type="button" class="pill add" data-bkm="m">+ 모의고사 만들기</button>'}`}
+/* 교재와 모의고사 줄: DAILY 바로 밑. 노트를 바꿔도 자리가 그대로이도록 쓰기 화면에서는 늘 보인다 */
+function bookBar(){addBar();const B=books(),c=curBook(),h=$('#books');h.hidden=!!look||!!only||!!chk;if(h.hidden)return;
+  h.innerHTML=`<span>교재</span>${B.map(b=>`<button type="button" class="pill" data-bk="${b.id}" aria-pressed="${b.id==c}">${esc(b.n)}${b.m?'<small>모의고사</small>':''}</button>`).join('')}<button type="button" class="pill add" data-bkm>+ 교재 만들기</button><button type="button" class="pill add" data-bkm="m">+ 모의고사 만들기</button>${B.length?'<button type="button" class="pill add" data-bkm>관리</button>':''}${B.length?'':'<small>하나 만들면 문제를 적을 수 있어요.</small>'}`}
 let bkT='';
 const btSeg=(on,a)=>`<div class="bts">${[['','교재'],['m','모의고사']].map(([v,l])=>`<button type="button" class="pill" ${a}="${v}" aria-pressed="${v==on}">${l}</button>`).join('')}</div>`;
 function bookEdit(){const v=$('#bookI')?.value||'';$('#bookT').textContent=NB[nb].s+' 교재 · 모의고사';
