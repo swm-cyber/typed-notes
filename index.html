@@ -54,7 +54,6 @@ main{width:100%;max-width:1000px;margin:0 auto;padding:max(20px,env(safe-area-in
 .row{display:flex;align-items:center}
 .bar1{gap:4px;margin-top:20px;min-height:48px}
 #day{font-size:26px;font-weight:700;letter-spacing:-.035em;position:relative;height:44px;display:flex;align-items:center;margin:0 2px}
-#day input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pill{min-height:44px;padding:0 16px;border-radius:13px;background:var(--tile);font-weight:600;font-size:15px;white-space:nowrap}
@@ -185,7 +184,12 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .ov{background:var(--tile);border-radius:16px;padding:8px 18px}.ov>div{grid-template-columns:minmax(0,1fr) 72px 72px 72px;min-height:42px;font-weight:600}.ov span+span{text-align:right}.ov .hd{font-size:13px;color:var(--mut);font-weight:500;min-height:32px}
 @media (max-width:600px){.sth .steps{width:100%}.sth .rg{margin:auto}.mt button,.mt .hd{grid-template-columns:minmax(0,1fr) 66px 66px}.step{padding:0 10px}}
 @media (max-width:600px){#head .w1{grid-column:span 3}.cols{gap:2px}.cols button{font-size:11.5px}.cols span,.cols em{white-space:nowrap}.bar{gap:6px}.bar button:not(.primary){padding:0 2px;font-size:13px;flex:1 1 0}}
-input::-webkit-date-and-time-value{text-align:left}
+.dbtn{width:100%;height:50px;border-radius:12px;background:var(--tile);padding:0 14px;text-align:left;font-size:17px;font-weight:600}
+.cal{width:316px;padding:6px 6px 4px}.cal .row{justify-content:space-between}.cal .row b{font-size:17px;font-weight:700}
+#pop .cal button{height:42px;padding:0;text-align:center;border-radius:12px}#pop .cal .ib{width:42px;display:grid}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;font-size:13px;color:var(--mut);margin-top:4px}
+#pop .cal .g button{width:40px;height:40px;border-radius:50%;font-size:16px;font-weight:600;color:var(--ink);letter-spacing:0}#pop .cal .g .out{color:var(--faint)}#pop .cal .g .has{box-shadow:inset 0 0 0 1.6px var(--band)}#pop .cal .g .td{color:var(--acc);font-weight:700}#pop .cal .g [aria-current]{background:var(--band);color:var(--on);box-shadow:none}
+#pop .cal .go{width:100%;margin-top:8px;height:46px;background:var(--popt);font-weight:700;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -211,7 +215,7 @@ input::-webkit-date-and-time-value{text-align:left}
     <div id="write" hidden>
       <div class="row bar1">
         <button type="button" class="ib" id="prev" aria-label="전날"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <label id="day"><span id="dtxt"></span><input type="date" id="pick" aria-label="날짜 고르기"></label>
+        <button type="button" id="day" aria-haspopup="true" title="달력 열기"><span id="dtxt"></span></button>
         <button type="button" class="ib" id="next" aria-label="다음 날"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         <span class="sp"></span>
         <button type="button" class="pill" id="today">오늘</button>
@@ -443,7 +447,7 @@ function render(){
   const N=NB[nb],s=N.s;['--c','--k','--on','--dk'].forEach((v,i)=>document.documentElement.style.setProperty(v,COL[s][i]||'72%'));
   $('#subs').innerHTML=Object.keys(COL).map(x=>`<button data-s="${x}" ${x==s?'aria-current="page"':''}>${x}</button>`).join('');
   side();
-  $('#dtxt').textContent=`${+date.slice(5,7)}월 ${+date.slice(8)}일 ${wd(date)}`;$('#pick').value=date;
+  $('#dtxt').textContent=`${+date.slice(5,7)}월 ${+date.slice(8)}일 ${wd(date)}`;
   $('#today').hidden=date==now();$('#st1').setAttribute('aria-pressed',!look);
   $('#cover').hidden=look||nb=='kl'||N.kinds.i?.cn||/r$/.test(nb)||!!chk;$('#cover').setAttribute('aria-pressed',cover);$('#look').setAttribute('aria-pressed',look===true);$('#st3').setAttribute('aria-pressed',look=='st');
   $('#hint').textContent=N.hint;
@@ -469,7 +473,7 @@ const auto=(c,d)=>{const n=(D[c]?.[d]?.items||[]).filter(i=>!i.from),q=v=>n.filt
 function heads(){
   const H0=NB[nb].head,h=$('#head');h.hidden=!H0;if(!H0){h.innerHTML='';return}
   const o=doc(),a=NB[nb].r?auto(coll(),date):{};
-  h.innerHTML=H0.map(f=>f.t=='rd'?`<label class="f w2"><span>다시 풀 날</span><input type="date" data-h="rd" value="${rd(coll(),date)}"></label>`:`<label class="f w${f.w}" ><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" placeholder="${f.k in a?a[f.k]:esc(f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''}></label>`).join('')+(NB[nb].r?'<p>✕·△ 개수를 비워 두면 아래에 새로 적은 문제로 세요. 노트에 안 올린 것이 있을 때만 직접 적어요.</p>':'');
+  h.innerHTML=H0.map(f=>f.t=='rd'?`<div class="f w2"><span>다시 풀 날</span><button type="button" class="dbtn" data-rdcal aria-haspopup="true">${+rd(coll(),date).slice(5,7)}월 ${+rd(coll(),date).slice(8)}일 ${wd(rd(coll(),date))}</button></div>`:`<label class="f w${f.w}" ><span>${f.l}</span><input data-h="${f.k}" value="${esc(o[f.k])}" placeholder="${f.k in a?a[f.k]:esc(f.ph||'')}" autocomplete="off" ${f.num?'inputmode="numeric"':''}></label>`).join('')+(NB[nb].r?'<p>✕·△ 개수를 비워 두면 아래에 새로 적은 문제로 세요. 노트에 안 올린 것이 있을 때만 직접 적어요.</p>':'');
 }
 function tops(){
   const N=NB[nb],h=$('#top');let o='';
@@ -599,6 +603,12 @@ function carry(it,only){
 let tt;function toast(m,b){$('#toast').innerHTML=`<span>${esc(m)}</span>${b?`<button>${b}</button>`:''}`;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
 function pop(el,opts){const p=$('#pop'),r=el.getBoundingClientRect();p.innerHTML=opts.map((o,i)=>`<button data-p="${i}">${esc(o[0])}</button>`).join('');p.hidden=false;p.opts=opts;p.style.top=scrollY+Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-10))+'px';p.style.left=Math.max(10,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-10))+'px';p.firstChild.focus({preventScroll:true})}
 
+/* 달력. 아이패드 기본 달력은 단추 말을 바꿀 수 없어서 직접 그린다 */
+let calS=null;
+function cal(el,v,lab,pickD,reset,mark){calS={el,v,m:v.slice(0,8)+'01',lab,pickD,reset,mark};drawCal();const p=$('#pop'),r=el.getBoundingClientRect();p.style.top=scrollY+Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-10))+'px';p.style.left=Math.max(10,Math.min(r.left,innerWidth-p.offsetWidth-10))+'px'}
+function drawCal(){const C=calS,a=plus(C.m,-((pd(C.m).getDay()+6)%7)),p=$('#pop'),nx=shift('m',C.m,1),n=Math.ceil(((pd(C.m).getDay()+6)%7+pd(plus(nx,-1)).getDate())/7)*7;
+  p.innerHTML=`<div class="cal"><div class="row"><button class="ib" data-cm="-1" aria-label="지난달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${C.m.slice(0,4)}년 ${+C.m.slice(5,7)}월</b><button class="ib" data-cm="1" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="g">${[...'월화수목금토일'].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:n},(_,i)=>{const d=plus(a,i);return`<button data-cd="${d}" class="${d.slice(0,7)!=C.m.slice(0,7)?'out':''} ${C.mark?.(d)?'has':''} ${d==now()?'td':''}" ${d==C.v?'aria-current="date"':''} aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일">${+d.slice(8)}</button>`}).join('')}</div><button class="go" data-cr>${C.lab}</button></div>`;p.hidden=false}
+
 /* ---------- 모아 보기 ---------- */
 const flat=(c=coll())=>Object.keys(D[c]||{}).sort().flatMap(d=>D[c][d].items.map(it=>({...it,d})));
 const tally=a=>{const o={};a.forEach(t=>o[t]=(o[t]||0)+1);return Object.entries(o).sort((x,y)=>y[1]-x[1])};
@@ -701,9 +711,14 @@ const subAll=()=>{sub(coll());Object.values(NB).filter(v=>v.s==NB[nb].s).forEach
 const setDate=d=>{if(!d)return;date=d;look=false;only=null;chk=null;render()};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
-  if(!$('#pop').hidden&&!e.target.closest('#pop')){$('#pop').hidden=true;if(b?.dataset.menu!==undefined)return}
+  if(!$('#pop').hidden&&!e.target.closest('#pop')){$('#pop').hidden=true;if(b?.dataset.menu!==undefined||(b&&b==calS?.el))return}
   if(e.target.classList?.contains('modal-backdrop')){e.target.hidden=true;return}
   if(!b)return;const x=b.dataset,sec=b.closest('.it'),it=sec&&find(sec.dataset.id);
+  if(b.id=='day')return cal(b,date,'오늘로 돌아오기',setDate,()=>setDate(now()),d=>(D[coll()]?.[d]?.items||[]).length);
+  if(x.rdcal!==undefined){const c=coll(),t=date,put=v=>{have(c,t).rd=v;touch(c,t);list()};return cal(b,rd(c,t),'자동으로 정한 날로',put,()=>put(''))}
+  if(x.cm){calS.m=shift('m',calS.m,+x.cm);return drawCal()}
+  if(x.cd){$('#pop').hidden=true;return calS.pickD(x.cd)}
+  if(x.cr!==undefined){$('#pop').hidden=true;return calS.reset()}
   if(x.p!==undefined){const o=$('#pop').opts[x.p];$('#pop').hidden=true;return o[1]()}
   if(b.closest('#toast')){$('#toast').hidden=true;undo?.();undo=null;return}
   if(x.s){const mine=ls.get('last')||{};return setNb(mine[x.s]||Object.keys(NB).find(k=>NB[k].s==x.s))}
@@ -760,14 +775,14 @@ document.addEventListener('click',e=>{
 });
 function redraw(sec,it){const t=document.createElement('div'),n=nums()[it.id]||0;t.innerHTML=nb=='ew'?wrow(it,n):card(it,n);const y=t.firstChild;sec.replaceWith(y);y.querySelectorAll('textarea').forEach(area)}
 document.addEventListener('input',e=>{
-  const f=e.target;if(f.id=='q')return search();if(f.id=='pick')return f.value&&setDate(f.value);
+  const f=e.target;if(f.id=='q')return search();
   if(f.dataset.h){have(coll(),date)[f.dataset.h]=f.value;return touch()}
   const sec=f.closest('.it');if(!sec||!f.dataset.k)return;const it=find(sec.dataset.id);if(!it)return;
   const empty=!doc().items.some(i=>i!=it);it[f.dataset.k]=f.value;if(f.tagName=='TEXTAREA')area(f);
   if(f.dataset.k=='sent'){const w=words(f.value).length;it.u=(it.u||[]).filter(i=>i<w);it.br=(it.br||[]).filter(r=>r[1]<w);sec.querySelector('[data-mark]').innerHTML=cover?`<div class="sent">${esc(it.sent)}</div>`:sentence(it)}
   touch();
 });
-document.addEventListener('change',e=>{if(e.target.id=='fileIn'){const f=e.target.files[0];return f&&readBackup(f)}const h=e.target.dataset?.h;if(h=='mock'||h=='rd')list()});
+document.addEventListener('change',e=>{if(e.target.id=='fileIn'){const f=e.target.files[0];return f&&readBackup(f)}const h=e.target.dataset?.h;if(h=='mock')list()});
 document.addEventListener('keydown',e=>{
   if(e.key=='Escape'){$('#pop').hidden=true;$$('.modal-backdrop').forEach(m=>m.hidden=true)}
   if(chk&&!$('#chk').hidden&&chk.k<chk.L.length&&!e.target.closest?.('button')){if(!chk.open&&(e.key==' '||e.key=='Enter')){e.preventDefault();return openChk()}if(chk.open){const v=chk.again?(e.key==' '||e.key=='Enter'?'':null):{1:'○',2:'△',3:'✕'}[e.key];if(v!=null){e.preventDefault();return nextChk(v)}}}
