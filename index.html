@@ -158,6 +158,10 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .modal-close{width:44px;height:44px;border-radius:12px;font-size:26px;line-height:1;color:var(--mut)}
 .modal-body{padding:4px 24px 24px;font-size:15px}.modal-body>p{color:var(--mut)}
 .filebar{display:grid;gap:8px;margin:16px 0 0}.filebar button{min-height:52px;border-radius:14px;background:var(--popt);font-size:16px;font-weight:600}.filebar .primary{background:var(--band);color:var(--on);font-weight:700}
+.xc{margin:0 0 14px}.xc .row{justify-content:space-between}.xc .row b{font-size:17px;font-weight:700}.xc .ib{width:44px;height:44px;display:grid}
+.xg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center;font-size:13px;color:var(--mut);margin-top:4px}.xg button{position:relative;height:44px;font-size:16px;font-weight:600;color:var(--ink);border-radius:0}.xg .out{color:var(--faint)}.xg .td{color:var(--acc);font-weight:700}
+.xg .has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--band)}.xg [aria-pressed=true]{background:var(--band);color:var(--on)}.xg [aria-pressed=true].has::after{background:var(--on)}.xg button:nth-child(7n+1){border-radius:14px 0 0 14px}.xg button:nth-child(7n){border-radius:0 14px 14px 0}
+.xg.mo{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.xg.mo button{height:52px;border-radius:14px!important;background:var(--popt)}.xg.mo [aria-pressed=true]{background:var(--band)}
 .hs{margin-bottom:16px}.hs .step{flex:1}
 .sub{--band:var(--c);--acc:var(--k);--tint:color-mix(in srgb,var(--c) 11%,var(--bg))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sub{--band:color-mix(in srgb,var(--c) var(--dk),#000);--acc:color-mix(in srgb,var(--c) 58%,#fff);--tint:color-mix(in srgb,var(--c) 22%,var(--bg))}}
@@ -304,11 +308,13 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
     <div class="filebar">
       <button type="button" class="primary" id="backup">전체 백업 저장</button>
       <button type="button" id="restore">백업 불러오기</button>
-      <button type="button" id="expW">이번 주 노트와 통계 내보내기</button>
-      <button type="button" id="expM">이번 달 노트와 통계 내보내기</button>
-      <button type="button" id="exp2">전체 노트 내보내기</button>
+      <button type="button" id="expO">내보내기</button>
       <input type="file" id="fileIn" hidden>
     </div></div>
+</div></div>
+<div class="modal-backdrop" id="expModal" role="dialog" aria-modal="true" aria-labelledby="dt5" hidden><div class="modal">
+  <div class="modal-head"><h2 id="dt5">내보내기</h2><button type="button" class="modal-close" data-close aria-label="닫기">×</button></div>
+  <div class="modal-body" id="expB"></div>
 </div></div>
 <div class="modal-backdrop" id="askModal" role="alertdialog" aria-modal="true" aria-labelledby="dt2" hidden><div class="modal">
   <div class="modal-head"><h2 id="dt2">백업을 어떻게 불러올까요?</h2><button type="button" class="modal-close" data-close aria-label="닫기">×</button></div>
@@ -1294,6 +1300,14 @@ async function exportAll(from='',to='9'){
   if(none)return toast(from?'이 기간에 적은 노트가 없어요.':'아직 적은 노트가 없어요.');
   saveFile(`노트_${from?from+(to==from?'':'_'+to):'전체_'+now()}.md`,o,'text/markdown');
 }
+/* 내보내기 창: 주나 달을 달력에서 고른다. 한 주는 일요일부터 토요일까지 */
+let xS=null;
+async function openExp(){$('#dataModal').hidden=true;if(!await loadAll())return;const v=range(0,now(),1).a;xS={k:'w',w:v,mo:now().slice(0,8)+'01',m:v.slice(0,8)+'01'};drawExp();$('#expModal').hidden=false;$('#expModal .modal').scrollTop=0}
+const expSpan=()=>xS.k=='w'?[xS.w,plus(xS.w,6)]:xS.k=='m'?span2('m',xS.mo):[];
+function drawExp(){const X=xS,W=X.k=='w',y=X.m.slice(0,4),wr=new Set(Object.values(NB).flatMap(N=>Object.keys(D[N.c]||{}).filter(d=>D[N.c][d].items?.length||N.head?.some(f=>f.k&&D[N.c][d][f.k])))),nav=(t,u)=>`<div class="row"><button type="button" class="ib" data-xm="-1" aria-label="이전 ${u}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b><button type="button" class="ib" data-xm="1" aria-label="다음 ${u}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`,kd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
+  let h='';if(W){const a=sun(X.m),n=Math.ceil((pd(X.m).getDay()+pd(plus(shift('m',X.m,1),-1)).getDate())/7)*7;h=`<div class="xc">${nav(`${y}년 ${+X.m.slice(5,7)}월`,'달')}<div class="xg">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:n},(_,i)=>{const d=plus(a,i);return`<button type="button" data-xd="${d}" class="${d.slice(0,7)!=X.m.slice(0,7)?'out':''} ${wr.has(d)?'has':''} ${d==now()?'td':''}" aria-pressed="${sun(d)==X.w}" aria-label="${kd(d)}">${+d.slice(8)}</button>`}).join('')}</div></div>`}
+  else if(X.k=='m')h=`<div class="xc">${nav(y+'년','해')}<div class="xg mo">${Array.from({length:12},(_,i)=>{const m=`${y}-${String(i+1).padStart(2,'0')}`;return`<button type="button" data-xo="${m}-01" class="${[...wr].some(d=>d.startsWith(m))?'has':''} ${now().startsWith(m)?'td':''}" aria-pressed="${X.mo.startsWith(m)}">${i+1}월</button>`}).join('')}</div></div>`;
+  const[a,z]=expSpan();$('#expB').innerHTML=`<div class="steps hs">${[['w','주'],['m','달'],['a','전체']].map(([k,n])=>`<button type="button" class="step" data-xk="${k}" aria-pressed="${X.k==k}">${n}</button>`).join('')}</div>${h}<p style="color:var(--mut);margin:0 0 12px">${a?`<b style="color:var(--ink)">${a.slice(0,4)}년 ${kd(a)} ~ ${kd(z)}</b><br>이 기간의 노트와 통계를 파일로 저장해요.`:'지금까지 적은 노트를 모두 파일로 저장해요. 통계는 안 들어가요.'}</p><div class="filebar" style="margin:0"><button type="button" class="primary" id="exGo">내보내기</button></div>`}
 async function saveFile(name,text,type){
   if(cloud)try{const dl=await window.claude.use('downloads');if(!dl)throw{};await dl.save({filename:name,data:text});return true}catch(e){if(e?.code=='declined')return false}
   try{
@@ -1376,7 +1390,7 @@ document.addEventListener('click',e=>{
     case'exS':{const[a,z]=span2(per,at);exportAll(a,z);return}
     case'openData':$('#where').textContent=cloud?'노트는 claude.ai에 저장돼요.':'노트는 이 기기에만 있어요. 백업 파일을 드라이브에 두세요. '+(ls.get('bk')?`마지막 백업은 ${fullD(ls.get('bk'))}이에요.`:'아직 백업하지 않았어요.');$('#dataModal').hidden=false;return;
     case'openHelp':return openHelp();case'bk':case'backup':$('#dataModal').hidden=true;backup();return;case'restore':$('#fileIn').value='';$('#fileIn').click();return;
-    case'expW':{$('#dataModal').hidden=true;const w=range(0,now(),1);exportAll(w.a,w.z);return}case'expM':$('#dataModal').hidden=true;exportAll(...span2('m',now()));return;case'exp2':$('#dataModal').hidden=true;exportAll();return;
+    case'expO':openExp();return;case'exGo':$('#expModal').hidden=true;exportAll(...expSpan());return;
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
@@ -1392,6 +1406,7 @@ document.addEventListener('click',e=>{
   if(x.ref)return openRef(x.ref);
   if(x.gt){gt[NB[nb].s]=+x.gt;ls.set('gt',gt);guide();return scrollTo(0,0)}
   if(x.hs){hS=x.hs;return drawHelp()}
+  if(x.xk){xS.k=x.xk;xS.m=(x.xk=='m'?xS.mo:xS.w).slice(0,8)+'01';return drawExp()}if(x.xm){xS.m=shift('m',xS.m,xS.k=='w'?+x.xm:12*x.xm);return drawExp()}if(x.xd){xS.w=sun(x.xd);return drawExp()}if(x.xo){xS.mo=x.xo;return drawExp()}
   if(x.ht){$('#hW').hidden=x.ht!='w';$('#hT').hidden=x.ht!='t';$$('[data-ht]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.ht==x.ht));return}
   if(x.per){per=x.per;return render()}
   if(x.at){at=x.at;return render()}
