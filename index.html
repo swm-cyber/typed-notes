@@ -208,7 +208,8 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .lk{min-height:32px;padding:0 4px}.tags>.lk{min-height:42px}.lb .lk,.f>span .lk{min-height:0;font-size:13px;margin-left:6px;padding:4px}
 .more .rl{color:var(--mut);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .qpi{flex:1 1 150px;grid-column:auto}.qpi input{min-height:42px;padding:8px 14px;font-size:16px}
-.sg{display:flex;flex-wrap:wrap;gap:6px;padding-top:7px}.sgb{min-height:38px;padding:0 13px;border-radius:19px;background:var(--dot);font-size:15px;font-weight:600;color:var(--acc);box-shadow:inset 0 0 0 1.2px var(--ring)}
+#sl{position:absolute;z-index:70;max-height:252px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--pop);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(15,10,30,.24);padding:6px}#sl[hidden]{display:none}
+.sgb{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 13px;border-radius:11px;font-size:17px;font-weight:600;line-height:1.35;text-align:left;touch-action:manipulation}.sgb span{flex:1;min-width:0;overflow-wrap:anywhere}.sgb b{color:var(--acc);font-weight:750}.sgb small{flex:none;font-size:14px;font-weight:500;color:var(--mut)}.sgb:active,.sgb[aria-selected=true]{background:var(--popt)}@media (hover:hover){.sgb:hover{background:var(--popt)}}
 .nb{font-size:15px;line-height:1.5;color:var(--acc);font-weight:600;padding-top:7px}.nb b{font-weight:700}[data-live]:empty{display:none}
 .nt0{font-size:15px;color:var(--mut)}.gt1{display:block;font-size:15px;color:var(--mut);padding-top:6px}
 .gp{background:var(--tint);border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.5}.gp p{padding:3px 0}
@@ -303,6 +304,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 </div>
 <div id="pop" hidden></div>
 <div id="np" role="group" aria-label="숫자패드" hidden></div>
+<div id="sl" role="listbox" aria-label="전에 쓴 이름" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div class="modal-backdrop" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dt1" hidden><div class="modal">
   <div class="modal-head"><h2 id="dt1">데이터 · 백업</h2><button type="button" class="modal-close" data-close aria-label="닫기">×</button></div>
@@ -535,7 +537,7 @@ async function localDB(){
   await conn();const L=[],ch=window.BroadcastChannel?new BroadcastChannel('tajanote'):null;
   const get=async c=>{const g=IDBKeyRange.bound(c+'/',c+'/\uffff'),[k,v]=await tx('readonly',(t,s)=>Promise.all([q(s.getAllKeys(g)),q(s.getAll(g))]));return{metadata:{},docs:k.map((x,i)=>({id:x.slice(c.length+1),data:()=>v[i]}))}};
   const tell=c=>L.filter(l=>l[0]==c).forEach(l=>{const w=wr;get(c).then(x=>w==wr?l[1](x):tell(c),()=>{})});if(ch)ch.onmessage=e=>tell(e.data);
-  return{collection:c=>({get:()=>get(c),onSnapshot(f,e){const l=[c,f,e||(()=>{})];L.push(l);get(c).then(f,l[2]);return()=>L.splice(L.indexOf(l),1)}}),
+  return{collection:c=>({get:()=>get(c),onSnapshot(f,e){const l=[c,f,e||(()=>{})],go=()=>{const w=wr;get(c).then(x=>w==wr?f(x):go(),l[2])};L.push(l);go();return()=>L.splice(L.indexOf(l),1)}}),
     bulk:async E=>{await tx('readwrite',(t,s)=>{for(const[p,v]of E)s.put(v,p);return done(t)});new Set(E.map(([p])=>p.split('/')[0])).forEach(c=>ch?.postMessage(c))},
     doc:p=>({set:async(v,b)=>{let o=v;await tx('readwrite',(t,s)=>{const d=done(t);if(!b)s.put(v,p);else{const g=s.get(p);g.onsuccess=()=>{if(g.result&&JSON.stringify(g.result)!=JSON.stringify(b))o=merge3(b,v,g.result);s.put(o,p)}}return d});ch?.postMessage(p.split('/')[0]);return o}})};
 }
@@ -562,7 +564,7 @@ function sub(c){
     const near=NB[nb].w?.includes(c),typing=document.activeElement?.closest?.('#list,#head');
     if(look=='st'){if(!same)render()}else if(look=='ref'){if(first&&coll()==c)render()}else if(coll()==c&&!same){if(first||look||(here&&!typing))render();else week()}else if(near&&!same&&ready[coll()]&&!typing)render();else side();
     if(c=='map'&&!same&&ready[coll()]&&!look&&!chk)typing?bookBar():render();
-  },e=>{clearTimeout(t);if(!ready[c]){D[c]={};ready[c]=1}mode='off';stat();if(coll()==c)render()});
+  },e=>{clearTimeout(t);if(!cloud){subs[c]?.();delete subs[c];if(!ready[c]&&coll()==c)$('#wait').textContent='아직 못 불러왔어요. 다시 불러오고 있어요. 계속 이러면 앱을 껐다 켜 주세요.';setTimeout(()=>sub(c),1500);return}if(!ready[c]){D[c]={};ready[c]=1}mode='off';stat();if(coll()==c)render()});
 }
 
 /* ---------- 과목별 기준: 지침서 전체본에서 옮긴 표와 규칙 ---------- */
@@ -601,13 +603,14 @@ function labNote(it){const k=lab(it.label);if(!k||!/^(q|p)$/.test(it.kind))retur
 function corrNote(it){const k=lab(it.name);if(!k||it.kind=='re'||it.rw)return'';const o=names().find(n=>n.k==k),old=o&&flat().some(i=>i.id!=it.id&&lab(i.name)==k&&i.kind!='i'&&i.t<it.t);
   if(it.re)return`<b>이 교정을 바로 다시 설계해요.</b><br>연필 표시를 안 했으면 신호를 더 구체적으로 고쳐요.<br>표시만 하고 넘어갔으면 행동을 더 작게 고쳐요.${o?.vio>1&&nb=='kd'?`<br>재위반이 ${o.vio}번째예요. 다시 설계했는데 또 어겼으면 그 문항의 강의를 봐요.`:''}`;
   return old?'이미 있는 교정이에요. 이 교정으로 막을 수 있던 실수면 <b>재위반</b>을 눌러요.':''}
-const chips=(k,L)=>L.length?`<div class="sg">${L.map(v=>`<button type="button" class="sgb" data-sg="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'';
-function suggest(it,k){const q=lab(it[k]).toLowerCase();let L;
-  if(k=='gt')L=tally(flat().filter(i=>i.id!=it.id).map(gw).filter(Boolean)).map(x=>x[0]);
-  else if(k=='label'){const m=Object.values(labels());L=(it.kind=='p'?m.filter(x=>x.at.length>2&&!x.p):m).sort((a,b)=>b.at.length-a.at.length||(a.d<b.d?1:-1)).map(x=>x.k)}
-  else L=names().sort((a,b)=>b.t-a.t).map(x=>x.k);
-  return L.filter(v=>v.toLowerCase()!=q&&(!q||v.toLowerCase().includes(q))).slice(0,6)}
-function live(sec,it,k){const g=k=='label'&&sec.querySelector('[data-grp]');if(g)g.innerHTML=group(it);const s=sec.querySelector(`[data-live="${k}"]`);if(s)s.innerHTML=chips(k,suggest(it,k))+(k=='gt'?'':k=='label'?(x=>x&&`<p class="nb">${x}</p>`)(labNote(it)):(x=>x&&`<p class="nb">${x}</p>`)(corrNote(it)))}
+/* 전에 쓴 이름과 쓴 횟수. q가 있으면 띄어쓰기를 빼고 견주어 거르고, 앞에서부터 맞는 것을 먼저 놓는다 */
+function suggest(it,k,q){let L;
+  if(k=='gt')L=tally(flat().filter(i=>i.id!=it.id).map(gw).filter(Boolean));
+  else if(k=='label'){const m=Object.values(labels());L=(it.kind=='p'?m.filter(x=>x.at.length>2&&!x.p):m).sort((a,b)=>b.at.length-a.at.length||(a.d<b.d?1:-1)).map(x=>[x.k,x.at.length])}
+  else{const n=Object.fromEntries(tally(flat().filter(i=>i.id!=it.id&&i.kind!='i').map(i=>lab(i.name)).filter(Boolean)));L=names().filter(x=>n[x.k]).sort((a,b)=>b.t-a.t).map(x=>[x.k,n[x.k]])}
+  const me=lab(it[k]),z=nk(q);L=L.filter(([v])=>v!=me&&(!z||nk(v).includes(z)));
+  return(z?[...L.filter(([v])=>nk(v).startsWith(z)),...L.filter(([v])=>!nk(v).startsWith(z))]:L).slice(0,60)}
+function live(sec,it,k){const g=k=='label'&&sec.querySelector('[data-grp]');if(g)g.innerHTML=group(it);const s=sec.querySelector(`[data-live="${k}"]`);if(s)s.innerHTML=(k=='gt'?'':k=='label'?(x=>x&&`<p class="nb">${x}</p>`)(labNote(it)):(x=>x&&`<p class="nb">${x}</p>`)(corrNote(it)))}
 /* 원리 정리에서 나란히 놓고 볼 것 */
 function group(it){
   if(nb=='kd'){const t=(it.tags||[])[0];if(!t)return'';const m=namesOf(t);return m.length?`<div class="f gp"><span>${tc(t)} 교정 ${m.length}개에서 공통점만 찾아요</span>${m.map(n=>`<p><b>[${esc(n.k)}]</b> ${esc(n.sig||'')} → ${esc(n.act||'')}</p>`).join('')}</div>`:''}
@@ -827,7 +830,7 @@ function week(){
   const m=plus(date,-((pd(date).getDay()+6)%7));
   $('#week').innerHTML=Array.from({length:7},(_,i)=>{const d=plus(m,i),h=(D[coll()]?.[d]?.items||[]).length;return`<button data-d="${d}" class="${h?'has':''}" ${d==date?'aria-current="date"':''} aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일 ${wd(d)}${h?', 적은 것 있음':''}">${wd(d)}<b>${+d.slice(8)}</b><i></i></button>`}).join('');
 }
-function render(){
+function render(){slShut();
   const N=NB[nb],s=N.s;['--c','--k','--on','--dk'].forEach((v,i)=>document.documentElement.style.setProperty(v,COL[s][i]||'72%'));
   $('#subs').innerHTML=Object.keys(COL).map(x=>`<button data-s="${x}" ${x==s?'aria-current="page"':''}>${x}</button>`).join('');
   side();
@@ -1453,7 +1456,6 @@ document.addEventListener('click',e=>{
   if(x.solve!==undefined)return change(coll(),date,it.id,i=>{i.solved=1;move(coll(),date,i,[...i.s,'✕']);return'기호는 그대로 두고 오늘로 옮겼어요.'});
   if(x.mc!==undefined){const i=+x.mc,set=v=>()=>{wmark(date,it.id,i,v);list();week()};return pop(b,[['○ '+(i>1?'통과':'2초 안에'),set('○')],['△ 늦거나 헷갈림',set('△')],['✕ 못 떠올림',set('✕')],['지우기',set('')]])}
   if(x.qp){it[x.qp]=it[x.qp]==x.v?'':x.v;it['_'+x.qp]=1;touch();return redraw(sec,it)}
-  if(x.sg){it[x.sg]=x.v;if(x.sg=='name'){const o=names().find(n=>n.k==x.v);it.sig||=o?.sig||'';it.act||=o?.act||'';it._corr=1}touch();return redraw(sec,it)}
   if(x.tog){it[x.tog]=!it[x.tog];touch();return redraw(sec,it)}
   if(x.opt){it['_'+x.opt]=1;redraw(sec,it);$(`#${CSS.escape(it.id+'-'+(x.opt=='corr'?'name':x.opt))}`)?.focus();return}
   if(x.mk){mk=x.mk;st=null;return redraw(sec,it)}
@@ -1482,10 +1484,31 @@ document.addEventListener('input',e=>{
   if(f.dataset.k=='lvn'){digits(f,'lvn');const v=+f.value;it.lv=v?'힌트 '+v:/^힌트/.test(it.lv||'')?'':it.lv;sec.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv==it.lv));return touch()}
   const empty=!doc().items.some(i=>i!=it);digits(f,f.dataset.k);it[f.dataset.k]=f.value;if(/^(pg|no|loc0)$/.test(f.dataset.k))it.loc=locOf(it);if(f.tagName=='TEXTAREA')area(f);
   if(f.dataset.k=='sent'){const w=words(f.value).length;it.u=(it.u||[]).filter(i=>i<w);it.br=(it.br||[]).filter(r=>r[1]<w);sec.querySelector('[data-mark]').innerHTML=cover?`<div class="sent">${esc(it.sent)}</div>`:sentence(it)}
-  touch();if(/^(label|name|gt)$/.test(f.dataset.k))live(sec,it,f.dataset.k);
+  touch();if(SLK.test(f.dataset.k)){live(sec,it,f.dataset.k);slOpen(f,f.value)}
 });
-document.addEventListener('mousedown',e=>{if(e.target.closest?.('.sgb'))e.preventDefault()});
-document.addEventListener('focusin',e=>{const f=e.target,k=f.dataset?.k,sec=/^(label|name|gt)$/.test(k)&&f.closest('.it'),it=sec&&find(sec.dataset.id);if(it)live(sec,it,k)});
+/* ---------- 이름 칸: 검색창처럼 전에 쓴 이름이 칸 바로 아래에 뜬다 ---------- */
+const SLK=/^(label|name|gt)$/;let slI=null,slA=-1;
+const slHit=(v,q)=>{const z=nk(q);if(!z)return esc(v);const at=[];for(let i=0;i<v.length;i++)if(!/\s/.test(v[i]))at.push(i);const p=nk(v).indexOf(z);if(p<0||nk(v).length!=at.length)return esc(v);const a=at[p],b=at[p+z.length-1]+1;return esc(v.slice(0,a))+`<b>${esc(v.slice(a,b))}</b>`+esc(v.slice(b))};
+function slOpen(f,q=''){const sec=f.closest('.it'),it=sec&&SLK.test(f.dataset.k)&&find(sec.dataset.id);if(!it||f.readOnly)return slShut();
+  const L=suggest(it,f.dataset.k,q);if(!L.length)return slShut();slI=f;slA=-1;const p=$('#sl');
+  p.innerHTML=L.map(([v,n],i)=>`<button type="button" class="sgb" role="option" id="sl${i}" tabindex="-1" aria-selected="false" data-v="${esc(v)}"><span>${slHit(v,q)}</span><small>${n}번</small></button>`).join('');
+  p.hidden=false;p.scrollTop=0;f.setAttribute('role','combobox');f.setAttribute('aria-controls','sl');f.setAttribute('aria-expanded','true');slPut();slFit()}
+function slPut(){if(!slI?.isConnected)return slShut();const R=slI.getBoundingClientRect(),p=$('#sl');p.style.width=Math.max(R.width,Math.min(280,innerWidth-20))+'px';p.style.top=scrollY+R.bottom+6+'px';p.style.left=scrollX+Math.max(10,Math.min(R.left,innerWidth-p.offsetWidth-10))+'px'}
+/* 화면 키보드에 목록이 가리면 칸을 위로 올린다 */
+function slFit(){if(!slI?.isConnected)return;const v=window.visualViewport,t=v?v.offsetTop:0,h=v?t+v.height:innerHeight,R=slI.getBoundingClientRect(),o=Math.min(R.bottom+14+$('#sl').offsetHeight-h,R.top-t-34);if(o>0)scrollBy(0,o)}
+function slShut(){const f=slI;slI=null;slA=-1;$('#sl').hidden=true;if(f){f.setAttribute('aria-expanded','false');f.removeAttribute('aria-activedescendant')}}
+function slPick(v){const f=slI,sec=f?.closest('.it'),it=sec&&find(sec.dataset.id),k=f?.dataset.k;slShut();if(!it)return;
+  it[k]=v;if(k=='name'){const o=names().find(n=>n.k==v);it.sig||=o?.sig||'';it.act||=o?.act||'';it._corr=1}touch();redraw(sec,it)}
+$('#sl').addEventListener('mousedown',e=>e.preventDefault());
+$('#sl').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.sgb');if(b)slPick(b.dataset.v)});
+document.addEventListener('focusin',e=>{const f=e.target,k=f.dataset?.k,sec=SLK.test(k)&&f.closest('.it'),it=sec&&find(sec.dataset.id);if(it){live(sec,it,k);slOpen(f)}else if(slI&&!f.closest?.('#sl'))slShut()});
+document.addEventListener('focusout',e=>{if(e.target==slI)slShut()});
+document.addEventListener('click',e=>{const f=e.target;if(!slI&&f==document.activeElement&&SLK.test(f.dataset?.k))slOpen(f)});
+document.addEventListener('keydown',e=>{if(!slI||e.target!=slI||e.isComposing||e.keyCode==229)return;const B=$$('#sl .sgb'),n=B.length;
+  if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();slA=e.key=='ArrowDown'?(slA+1)%n:(slA<=0?n:slA)-1;B.forEach((b,i)=>b.setAttribute('aria-selected',i==slA));B[slA].scrollIntoView({block:'nearest'});slI.setAttribute('aria-activedescendant','sl'+slA)}
+  else if(e.key=='Enter'&&slA>=0){e.preventDefault();e.stopPropagation();slPick(B[slA].dataset.v)}
+  else if(e.key=='Escape'){e.preventDefault();e.stopPropagation();slShut()}},true);
+addEventListener('resize',()=>{if(slI)slPut()});window.visualViewport?.addEventListener('resize',()=>{if(slI){slPut();slFit()}});
 /* ---------- 숫자패드 ---------- */
 let npI=null,npV='',npDn=0;
 const npKey=f=>f.dataset.h?`[data-h="${f.dataset.h}"]`:'#'+CSS.escape(f.id);
