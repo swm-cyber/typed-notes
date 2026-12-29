@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>노트</title>
+<title>학습 노트</title>
 <meta name="claude:search" content="과목별 공부 노트를 날짜마다 타자로 적는 앱. 왼쪽에 노트 목록, 가운데에 회색 칸으로 된 깔끔한 앱 모양. 오답 기록, 풀이 기록, 영어 단어 확인, 아이디어, 방향성 노트. study notebook app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="노트">
+<meta name="apple-mobile-web-app-title" content="학습 노트">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -266,7 +266,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 <body>
 <div class="app">
   <aside>
-    <header class="brand"><h1>노트</h1><div class="icons">
+    <header class="brand"><h1>학습 노트</h1><div class="icons">
       <button type="button" class="icon-btn" id="openData" title="데이터 · 백업" aria-label="데이터 및 백업"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7.5 6.5h.01M7.5 17.5h.01M12 6.5h5M12 17.5h5"/></svg></button>
       <button type="button" class="icon-btn" id="openHelp" title="도움말" aria-label="도움말"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.6M12 17v.01"/></svg></button>
       <button type="button" class="icon-btn" id="theme" title="라이트/다크 전환" aria-label="라이트 또는 다크로 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></svg></button>
@@ -1361,7 +1361,7 @@ async function loadAll(){const cs=COLS;
   return true}
 async function exportAll(from='',to='9'){
   if(!await loadAll())return;
-  let o=`# 노트 ${from?md(from)+' ~ '+md(to):now()}\n`;
+  let o=`# 학습 노트 ${from?md(from)+' ~ '+md(to):now()}\n`;
   for(const[k,N]of Object.entries(NB)){if(k=='kl')continue;const ds=Object.keys(D[N.c]||{}).sort().filter(d=>d>=from&&d<=to&&(D[N.c][d].items?.length||N.head?.some(f=>f.k&&D[N.c][d][f.k])));if(!ds.length)continue;o+=`\n# ${N.s} ${N.n}\n`;
     for(const d of ds){let n=0;o+=`\n## ${d} ${wd(d)}\n`;if(N.head){const p=D[N.c][d],mk1=mkOn(N.c,p),v=m=>N.head.filter(f=>f.k&&(p[f.k]||mk1&&hv(f,p))&&!!f.mk==m).map(f=>`${f.l} ${String(hv(f,p)).replace(/\s*\n\s*/g,' / ')}`),h=v(false),k2=v(true);if(k=='kr'){const F=focT(sun(d));if(F)h.unshift('주간 의식 태그 '+F)}if(N.r){const u=cx(N.c,d);h.push(`△ ${u.t} · ✕ ${u.x}`,'다시 풀 날 '+rd(N.c,d))}if(h.length)o+=h.join(' · ')+'\n';if(k2.length)o+='운영 기록: '+k2.join(' · ')+'\n'}
       if(k=='ew'){o+='\n| 단어 | 뜻 | 끝 | 1 | 7 | 28 |\n|---|---|---|---|---|---|\n'+D.ew[d].items.map(x=>`| ${[x.w,x.m,...[0,1,2,3].map(i=>x.c?.[i])].map(v=>String(v||'').replace(/\|/g,'/')).join(' | ')} |\n`).join('');continue}for(const it of D[N.c][d].items||[]){const K=N.kinds[it.kind]||{f:[]};o+=`\n- ${K.num?circ(++n)+' ':''}${K.n||''}${it.n?` (${it.n})`:''}${it.star?' ★':''}${it.re?' 재위반':''}\n`;
@@ -1369,7 +1369,7 @@ async function exportAll(from='',to='9'){
       for(const f of K.f){if(f.t=='pos'){if(it.loc||bn(it))o+=`  - 위치: ${wh(it)}\n`}else if(f.t=='two'){if(it.ok?.some(Boolean))o+=`  - 훈련 성공: ${it.ok.filter(Boolean).map(md).join(', ')}\n`}else if(f.t=='tags'){const v=it[f.k||'tags'];if(v?.length)o+=`  - ${f.k?'새 태그':'태그'}: ${v.join(' ')}\n`}else if(f.t=='corr'){if(it.name||it.sig)o+=`  - 교정: [${it.name||''}] ${it.sig||''} → ${it.act||''}\n`}else if(f.t=='trap'){if(it.tp?.length)o+=`  - 함정: ${it.tp.join(', ')}\n`}else if(f.t=='lab'){if(it.label)o+=`  - 원리 이름표: [${it.label}]\n`}else if(f.t=='gk'){if(it.gk)o+=`  - 개 나누기: ${it.gk}\n`}else if(f.t=='pk'){if(it.pack)o+=`  - 포장: ${it.pack}\n`}else if(f.t=='gr'){if(gw(it))o+=`  - ${f.l}: ${gw(it)}\n`}else if(f.t=='mark'){const w=words(it.sent),u=it.u||[],b=it.br||[];if(u.length||b.length)o+='  - 표시: '+w.map((x,i)=>'('.repeat(b.filter(r=>r[0]==i).length)+(u.includes(i)?`__${x}__`:x)+')'.repeat(b.filter(r=>r[1]==i).length)).join(' ')+'\n'}else if(f.k&&it[f.k])o+=`  - ${f.l&&bare(f.l)||f.ph&&{unit:'단원',name:'이름'}[f.k]||f.k}: ${String(it[f.k]).replace(/\n/g,'\n    ')}\n`}}}}
   const none=o.split('\n').length<4;if(from&&!none)o=o.replace('\n','\n'+statText(from,to)+'\n');
   if(none)return toast(from?'이 기간에 적은 노트가 없어요.':'아직 적은 노트가 없어요.');
-  saveFile(`노트_${from?from+(to==from?'':'_'+to):'전체_'+now()}.md`,o,'text/markdown');
+  saveFile(`학습노트_${from?from+(to==from?'':'_'+to):'전체_'+now()}.md`,o,'text/markdown');
 }
 /* 내보내기 창: 주나 달을 달력에서 고른다. 한 주는 일요일부터 토요일까지 */
 let xS=null;
@@ -1390,7 +1390,7 @@ async function saveFile(name,text,type){
 async function backup(){
   if(!await loadAll())return;const docs={};for(const c of COLS)for(const d in D[c]||{})docs[c+'/'+d]=D[c][d];
   const st=stamp(new Date());
-  if(await saveFile(`노트_백업_${st.replace(' ','_').replace(':','시')}분.json`,JSON.stringify({app:'타자노트',v:1,at:new Date().toISOString(),docs}),'application/json')){ls.set('bk',st);side();toast('백업했어요. 파일 앱에 있는지 확인해요.')}
+  if(await saveFile(`학습노트_백업_${st.replace(' ','_').replace(':','시')}분.json`,JSON.stringify({app:'타자노트',v:1,at:new Date().toISOString(),docs}),'application/json')){ls.set('bk',st);side();toast('백업했어요. 파일 앱에 있는지 확인해요.')}
 }
 const ARR=/^(s|tags|c|cd|tp|u|br|ok|sent2)$/,OBJ=/^(mv|from|fu)$/,TXT=/^(kind|name|sig|act|label|idea|bk|pg|no|loc0|loc|w|m|r|rt|end|rid|lv|sent|why|ans|hw|tr|gye|pack|unit|area|gk|min|td)$/;
 function tidy(v,c){const N=Object.values(NB).find(n=>n.c==c);if(!Array.isArray(v.items)){v.items=[];return v}
@@ -1408,7 +1408,7 @@ async function readBackup(f){
       if(c=='map'){if(MAP[d])inc[p]=clean(v);else if(d=='books')inc[p]=Object.fromEntries(Object.entries(clean(v)).filter(([k,b])=>/^[\w-]+$/.test(k)&&b&&COL[b.s]&&typeof b.nm=='string'));else if(d=='spd'||d=='done')inc[p]=clean(v);else if(d=='aims')inc[p]=Object.fromEntries(Object.entries(v).filter(([k,x])=>/^[mso]\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x=='object').map(([k,x])=>[k,{cg:S(x.cg),ch:S(x.ch)}]));else if(d=='marks')inc[p]=Object.fromEntries(Object.entries(v).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&(x=='auto'||Array.isArray(x))).map(([k,x])=>[k,x=='auto'?x:x.filter(y=>typeof y=='string').slice(0,5)]));else if(d=='focus')inc[p]=Object.fromEntries(Object.entries(v).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&(x=='auto'||Array.isArray(x))).map(([k,x])=>[k,x=='auto'?x:readT(x.join(''))]));continue}
       if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const x=clean(v);x.items=(Array.isArray(x.items)?x.items:[]).filter(i=>i&&/^[\w-]+$/.test(i.id)&&typeof i.kind=='string');tidy(x,c);n+=x.items.length;inc[p]=x}
     $('#askText').textContent=`${j.at?fullD(stamp(new Date(j.at)))+'에 저장한 ':''}백업이에요. 적은 것 ${n}개가 들어 있어요. 합치면 지금 노트에 없는 것이 더해져요. 양쪽에 다 있는 것은 나중에 고친 것이 남아요.`;$('#dataModal').hidden=true;$('#askModal').hidden=false;
-  }catch{toast('노트 백업 파일이 아니에요.')}
+  }catch{toast('학습 노트 백업 파일이 아니에요.')}
 }
 async function applyBackup(rep){
   $('#askModal').hidden=true;if(!inc||!await loadAll())return;const old=JSON.parse(JSON.stringify(D)),put=(c,d,v)=>{(D[c]??={})[d]=v;ready[c]=1;pend[c+'/'+d]=JSON.parse(JSON.stringify(v))};

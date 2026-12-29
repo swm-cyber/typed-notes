@@ -1,6 +1,6 @@
 {
- "name": "노트",
- "short_name": "노트",
+ "name": "학습 노트",
+ "short_name": "학습 노트",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",
