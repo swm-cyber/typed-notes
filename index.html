@@ -305,6 +305,7 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
       <button type="button" class="primary" id="backup">전체 백업 저장</button>
       <button type="button" id="restore">백업 불러오기</button>
       <button type="button" id="expW">이번 주 노트와 통계 내보내기</button>
+      <button type="button" id="expM">이번 달 노트와 통계 내보내기</button>
       <button type="button" id="exp2">전체 노트 내보내기</button>
       <input type="file" id="fileIn" hidden>
     </div></div>
@@ -1375,7 +1376,7 @@ document.addEventListener('click',e=>{
     case'exS':{const[a,z]=span2(per,at);exportAll(a,z);return}
     case'openData':$('#where').textContent=cloud?'노트는 claude.ai에 저장돼요.':'노트는 이 기기에만 있어요. 백업 파일을 드라이브에 두세요. '+(ls.get('bk')?`마지막 백업은 ${fullD(ls.get('bk'))}이에요.`:'아직 백업하지 않았어요.');$('#dataModal').hidden=false;return;
     case'openHelp':return openHelp();case'bk':case'backup':$('#dataModal').hidden=true;backup();return;case'restore':$('#fileIn').value='';$('#fileIn').click();return;
-    case'expW':{$('#dataModal').hidden=true;const w=range(0,now(),1);exportAll(w.a,w.z);return}case'exp2':$('#dataModal').hidden=true;exportAll();return;
+    case'expW':{$('#dataModal').hidden=true;const w=range(0,now(),1);exportAll(w.a,w.z);return}case'expM':$('#dataModal').hidden=true;exportAll(...span2('m',now()));return;case'exp2':$('#dataModal').hidden=true;exportAll();return;
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
