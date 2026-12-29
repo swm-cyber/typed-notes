@@ -215,6 +215,13 @@ details{margin-top:32px}#all summary{font-size:19px;font-weight:700;min-height:4
 .gp{background:var(--tint);border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.5}.gp p{padding:3px 0}
 .jd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;padding-top:10px;margin-top:10px;border-top:1px solid color-mix(in srgb,var(--acc) 16%,transparent)}.jd:first-child{border:0;margin:0;padding:0}.jd small,.jd em{grid-column:1/-1;font-size:14px;color:var(--mut);font-style:normal}.jd em{color:var(--ink)}
 .sum{background:var(--tint);border-radius:14px;padding:12px 16px}.sum+p{margin-top:4px!important}#all .sum+.foc{margin-top:16px}
+.wr{display:block!important;font-weight:400;color:var(--ink)}.wrs{background:var(--tint);border-radius:14px;padding:4px 16px 16px}
+.wr .wn{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.5}.wr .wh3{margin:22px 0 0;font-size:17px;font-weight:700;color:var(--ink)}.wr .wv{margin:6px 0 0;font-size:16px;line-height:1.55}.wr .wv small{color:var(--mut);font-size:14px;margin-right:4px}
+.wt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.wt>div{background:var(--tint);border-radius:14px;padding:10px 12px;display:grid;gap:1px}.wt span{font-size:14px;color:var(--mut)}.wt b{font-size:24px;line-height:1.25;font-weight:700}.wt small{font-size:13px;color:var(--mut)}
+.wb{display:grid;gap:10px;margin-top:10px}.wb>div{display:grid;grid-template-columns:minmax(7.5em,2fr) minmax(0,3fr) 8.6em;gap:2px 12px;align-items:center;font-size:16px}.wb b{font-weight:600;overflow-wrap:anywhere}.wb>div>i{display:block}.wb u{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--band);min-width:4px}.wb small{color:var(--mut);font-size:14px}.wb p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mut)}
+.wx{margin-top:14px}.fs>.tags.w4{grid-column:span 4}
+.wdo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;counter-reset:wd}.wdo>li{counter-increment:wd;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}.wdo>li::before{content:counter(wd);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--acc);font-weight:700;font-size:15px}.wdo .stp{font-size:15px;padding-top:2px}.wdo .stp>b{font-size:16px}.wdo .stp+.stp{margin-top:8px}.wdo li p{margin:2px 0 0}.wr>.lk{margin-top:16px}
+@media (max-width:600px){.wt{grid-template-columns:repeat(2,minmax(0,1fr))}.wb>div{grid-template-columns:minmax(0,1fr) auto}.wb>div>i{grid-row:2;grid-column:1/-1}}
 .wl{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:0 12px;padding:9px 0 0;margin-top:9px;border-top:1px solid color-mix(in srgb,var(--acc) 16%,transparent);font-size:15px}.wl>span{color:var(--mut)}.wl small{color:var(--mut);font-size:14px}.sum>.wl:first-child{border:0;margin:0;padding:0}
 .li .at{flex-basis:100%;letter-spacing:0}
 /* 기준 */
@@ -434,7 +441,7 @@ const NB={
    ex:'[역접 뒤]\nhowever, but, yet가 보이면\n→ 그 문장에 밑줄 긋고 요지 후보로 삼기\n\n[범위 확인]\n제목·주제 선지 둘이 남으면\n→ 지문 전체보다 넓은 말과 좁은 말에 줄 긋기'}
 };
 for(const[p,s,g,ex,cx]of[['m','수학',T.m,'① [함수의 대칭성]  {연} {발}\nf(x)=f(2−x)가 보이면 x=1 대칭부터 생각\n② [등차수열의 합]  {계} 개수\n첫째항·끝항 대입 전에 항의 개수부터 세기','① [등비수열] 등비수열의 합\n② [삼각함수] 사인법칙 (유도)'],['s','과학',T.m,'① [중화 반응]  {해}\n표에서 일부 칸만 주어지면 반응하지 않는 이온 수부터 채우기\n교정 [축 단위] 그래프가 보이면 → 축의 단위에 동그라미','① [변화와 다양성] 중화 반응\n② [시스템과 상호작용] 관성'],['o','사회',T.o,'① [자유권과 사회권]  {범}\n국가에 ‘~해 달라’고 요구하면 사회권, ‘간섭하지 말라’면 자유권\n② [시장 경제의 한계]  {근}\n교정 [단정 표현] 선지에 “항상”, “~만”이 보이면 → 동그라미 치고 범위와 맞대 보기','① [인권보장과 헌법] 사회권\n② [문화와 다양성] 문화 상대주의']]){
- NB[p+'r']={s,n:'오답 기록',c:p+'r',w:[p+'i',p+'f'],r:p+'i',hint:'✕와 △만 적어요. 틀린 이유는 아이디어 노트에 적어요.',head:[ln('n','오늘 푼 문제 개수',{w:3,num:1}),{t:'rd'},{t:'cnt'},ln('s1','느림 첫 행동 (전에 적은 것)',{w:3,num:1,old:1}),ln('s2','느림 실행 (전에 적은 것)',{w:3,num:1,old:1}),...MOCK(p,[['mt1','1회독'],['mt2','2회독·검토']])],kinds:{q:{n:'문제',num:1,f:[POS,{t:'sy'},{...{t:'tog',k:'sure',l:'확신했는데 틀림'},when:i=>!i.from&&i.s?.[0]=='✕'},{t:'lv'},ln('min','걸린 분',{w:2,num:1,opt:'걸린 분'}),{t:'res'}]}},ex:{m:'① 42쪽 7번 · ✕ · 힌트 1\n② 51쪽 3번 · △',s:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △',o:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △'}[p]};
+ NB[p+'r']={s,n:'오답 기록',c:p+'r',w:[p+'i',p+'f'],r:p+'i',hint:'✕와 △만 적어요. 틀린 이유는 아이디어 노트에 적어요.',head:[ln('n','오늘 푼 문제 개수',{w:3,num:1}),{t:'rd'},{t:'cnt'},ln('s1','느림 첫 행동 (전에 적은 것)',{w:3,num:1,old:1}),ln('s2','느림 실행 (전에 적은 것)',{w:3,num:1,old:1}),...MOCK(p,[['mt1','1회독'],['mt2','2회독·검토']])],kinds:{q:{n:'문제',num:1,f:[POS,{t:'sy'},{...{t:'tog',k:'sure',l:'확신했는데 틀림'},when:i=>!i.from&&i.s?.[0]=='✕'},pk('unit','단원',UNIT,{w:2,own:'다른 단원'}),{t:'lv'},ln('min','걸린 분',{w:2,num:1,opt:'걸린 분'}),{t:'res'}]}},ex:{m:'① 42쪽 7번 · ✕ · 힌트 1\n② 51쪽 3번 · △',s:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △',o:'① 34쪽 6번 · ✕ · 힌트 1\n② 37쪽 11번 · △'}[p]};
  NB[p+'i']={s,n:'아이디어',c:p+'i',g,w:[p+'r',p+'h'],src:p+'r',hint:'다시 푼 다음에 펴요. 번호는 오답 기록과 같아요.',kinds:IDEA(g,p=='o'),ex};
  NB[p+'c']={s,n:'개념 나열',c:p+'c',hint:'이름만 적어요. 내용은 수기 노트에 적어요.',kinds:CON({m:'등비수열의 합',s:'중화 반응',o:'사회권'}[p]),ex:cx};
  const lim=p=='m'?5:3,hd={m:'“모든 x에 대해 f(x)≥f(a)”를 빼면 → 최솟값 위치가 정해지지 않아 f′(a)=0을 못 씀',s:'“처음 양이 같다”를 빼면 → 두 실험을 비교할 기준이 없어짐',o:'“보편 윤리의 관점에서”를 빼면 → 어느 입장으로 판정할지 정해지지 않음'}[p];
@@ -638,10 +645,45 @@ function hardInfo(p,z){const h=p+'h',o=[],w=n=>({a:plus(z,-7*n-6),z:plus(z,-7*n)
 /* 얹는 훈련을 한 태그가 3주째 1위이고 줄지 않으면 훈련이 아니라 교정을 본다 */
 const stuck=(A,B,C)=>{const t=A.tags[0],c=C.tags[0];return t&&c&&B.tags[0]?.[0]==t[0]&&c[0]==t[0]&&t[1]>=c[1]&&flat().some(i=>i.kind=='w'&&S(i.plus)&&i.d>C.z&&i.d<=A.a)?stp(`${tc(t[0])} 태그가 3주째 1위`,`얹는 훈련을 했는데도 이 태그가 안 줄었어요 (${c[1]}개, ${B.tags[0][1]}개, ${t[1]}개).`,['훈련 개수를 늘리지 않아요.','이 태그에서 재위반한 교정을 다시 설계해요.']):''};
 const etcT=p=>etc(p).map(([k,n])=>stp(`${tc(k)} 포장이 ${n}번 나옴`,'자주 나와서 고르기 창의 포장 목록에 넣었어요.',['이 포장을 알아보는 신호를 정해요.','신호가 보이면 할 첫 행동을 정해요.'])).join('');
+/* ---------- 주간 점검 성적표: 세는 것은 앱이, 고르는 것은 사람이 ---------- */
+const brs=L=>L.map(k=>`[${esc(k)}]`).join(', '),brn=L=>L.map(([k,n])=>`[${esc(k)}] ${n}번`).join(', ');
+const wsec=(t,h,n='')=>`<h3 class="wh3">${t}</h3>${n?`<p class="wn">${n}</p>`:''}${h||'<p class="wn">없어요.</p>'}`;
+const wtiles=(L,pn='그 전 주')=>`<div class="wt">${L.map(([l,v,p])=>`<div><span>${l}</span><b>${v}</b><small>${pn} ${p}</small></div>`).join('')}</div>`;
+const wrows=L=>{const mx=Math.max(1,...L.map(x=>x[1]));return L.length?`<div class="wb">${L.map(([n,v,t,sub])=>`<div><b>${n}</b><i><u style="width:${v/mx*100}%"></u></i><span>${t}</span>${sub?`<p>${sub}</p>`:''}</div>`).join('')}</div>`:''};
+const wtags=(A,B,pn='그 전 주')=>{const p=Object.fromEntries(B);return wsec('틀린 이유',wrows(A.map(([t,n])=>[`${tc(t)} ${esc(TN[t]||'')}`,n,`${n}개 <small>(${pn} ${p[t]||0})</small>`])))};
+/* G: [이름, ✕, △, 덧붙일 말, 푼 개수] */
+const wwhere=(G,n)=>wsec('△·✕가 나온 곳',wrows(G.map(([k,x,t,sub,all])=>[esc(k),x+t,`${all?`${all}개 중 `:''}${x+t}개${x?` <small>(✕ ${x})</small>`:''}`,sub])),G.length?n:'');
+const wagain=(V,re)=>wsec('또 어긴 교정',(V.length?`<p class="wv">${brn(V)}</p>`:'')+(re.length?`<p class="wv"><small>백지에서 못 떠올린 교정</small> ${brs(re)}</p>`:''));
+const wtodo=L=>{const X=L.filter(Boolean);return wsec('이번 주 할 일',X.length?`<ol class="wdo">${X.map(x=>`<li><div>${x}</div></li>`).join('')}</ol>`:'<p class="wn">지금은 따로 할 일이 없어요.</p>',X.length>1?'되풀이된 실수가 먼저고, 그다음은 많이 나온 이유예요. 골라서 해요.':'')};
+/* 교재별 (국어, 영어: 맞힌 문항도 적으므로 푼 개수가 있다) */
+const byBk=L=>{const m={};for(const i of L){const k=bn(i)||'교재 없음',g=m[k]??=[k,0,0,'',0];g[4]++;if(i.s[0]=='✕')g[1]++;if(i.s[0]=='△')g[2]++}return Object.values(m).filter(g=>g[1]+g[2]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]||b[1]-a[1])};
+/* 단원별 (수·과·사): 새로 푼 △·✕만. 이름표는 아이디어 노트에서 찾는다 */
+const ideaFor=(p,q)=>(D[p+'i']?.[q.d]?.items||[]).find(x=>/^(q|mv)$/.test(x.kind)&&(x.rid?x.rid==q.id:S(x.loc)&&S(x.loc)==S(q.loc)&&(x.bk||'')==(q.bk||'')));
+function byUnit(p,a,z){const m={};for(const q of flat(p+'r'))if(q.d>=a&&q.d<=z&&!q.from&&/[△✕]/.test(q.s?.[0]||'')){const u=lab(q.unit),g=m[u]??={u,x:0,t:0,L:[]};g[q.s[0]=='✕'?'x':'t']++;const k=lab(ideaFor(p,q)?.label);if(k)g.L.push(k)}
+  let gae=0;for(const d in D[p+'i']||{})if(d>=a&&d<=z)gae+=+D[p+'i'][d].gae||0;
+  return[...Object.values(m).sort((a,b)=>!a.u-!b.u||b.x+b.t-a.x-a.t||b.x-a.x).map(g=>[g.u||'단원 안 고름',g.x,g.t,g.L.length?`막힌 원리: ${brn(tally(g.L))}`:'']),...(gae?[['암기 부족이라 뺀 문제',gae,0,'']]:[])]}
+const wkSum=(c,A)=>{const o={n:0,o:0,x:0,t:0,no:[]};for(const d of Object.keys(D[c]||{}).sort())if(d>=A.a&&d<=A.z){const p=D[c][d],u=auto(c,d),x=Math.max(+p.x||0,u.x),t=Math.max(+p.t||0,u.t);o.x+=x;o.t+=t;if(+p.n){const n=Math.max(+p.n,x+t);o.n+=n;o.o+=n-x-t}else if(u.x+u.t)o.no.push(d)}return o};
+const causeDo=(tags,prev,fix)=>{const n=tags[0]?.[1]||0,T=tags.filter(x=>x[1]==n),p=Object.fromEntries(prev);if(!n||T.length>3)return[];
+  return T.map(([t])=>CURE[t]&&stp(rich(fix[t]||CURE[t]).replace(/요\.?$/,'요'),(T.length>1?`${T.map(x=>tc(x[0])).join(' ')} 태그가 ${n}개씩으로 가장 많아요.`:`${tc(t)} 태그가 ${n}개로 가장 많아요 (그 전 주 ${p[t]||0}개).`)+(n<3?' 개수가 적어서 우연일 수도 있어요.':'')))};
+const trainDo=(t,no=[])=>{const L=t?train(t).filter(q=>!no.includes(trN(q))):[];return L.length&&stp(L.length>1?'얹는 훈련 하나 고르기':`얹는 훈련: ${esc(trN(L[0]))}`,`${tc(t)} 태그가 가장 많아요.`)+L.map(q=>`<p class="wv">${L.length>1?`<b>${esc(trN(q))}</b> `:''}${rich(TRS[trN(q)]||'')}</p>`).join('')};
+const aiDo=v=>{const t=aiUp(v);return t&&stp('다음 주는 AI 설명자 끄기',`AI를 참조한 문제가 2주째 늘었어요 (${v[2]}개, ${v[1]}개, ${v[0]}개).`)};
+const againDo=v=>v.length&&stp('또 어긴 교정을 고쳐 썼는지 보기',`${brn(v)} 어겼어요.`);
+const twiceDo=L=>L.length&&stp(`${brs(L)} 교정을 더 짧게 다시 설계하기`,'2주째 백지에서 못 떠올렸어요.');
+/* 수·과·사: 나온 곳, 또 어긴 교정, 할 일 */
 function weekInfo(end,raw){
-  const A=range(0,end,raw),B=range(1,end,raw),L=flat().filter(i=>i.d>=A.a&&i.d<=A.z),P=flat().filter(i=>i.d>=B.a&&i.d<=B.z),ws=x=>new Set(x.filter(i=>i.rw&&!i.d28).map(i=>lab(i.name))),re=ws(L),pr=ws(P),top=A.tags[0]?.[0],m=Object.values(labels()).filter(x=>x.at.length>2&&!x.p&&x.at.at(-1)[0]<=A.z).sort((a,b)=>b.at.length-a.at.length),pk=tally([...L.filter(i=>/^(q|mv)$/.test(i.kind)).flatMap(i=>packOf(i.pack)),...hardWeek(coll()[0]+'h',A).pk.flatMap(([x,n])=>Array(n).fill(x))]),v=tally(L.filter(i=>i.re&&lab(i.name)).map(i=>lab(i.name))),gy=L.filter(i=>i.kind=='q'||(i.ntags||[]).includes('계'));
-  const rc=coll()[0]+'r',nn=Object.keys(D[rc]||{}).filter(d=>d>=A.a&&d<=A.z&&!+D[rc][d].n&&(u=>u.x+u.t)(auto(rc,d))).sort();
-  return lines('푼 문제 개수를 안 적은 날',nn.length&&nn.map(d=>`${md(d)} ${wd(d)}`).join(', ')+'. 이 날은 ✕ 비율에서 빠져요.')+lines('1위 태그',top&&rich(`{${top}} ${CURE[top]||''}`))+lines('계산 실수 유형',cntOf(gy,'gye')&&cntOf(gy,'gye')+'. 가장 많은 유형 하나에만 교정을 써요.')+lines('재위반',v.map(([k,n])=>`[${esc(k)}] ${n}회`).join(', '))+lines('백지 실패한 교정',[...re].filter(Boolean).map(k=>`[${esc(k)}]${pr.has(k)?' <b>(2주째라 다시 설계해요)</b>':''}`).join(', '))+lines('가장 많은 포장',pk[0]&&tc(pk[0][0])+' '+pk[0][1])+lines('원리 정리할 차례 (맨 앞 1개)',m.length&&`${m.slice(0,4).map(x=>`[${esc(x.k)}] ${x.at.length}번`).join(', ')}`)+lines('원리 정리 뒤에 또 막힌 이름표',Object.values(labels()).map(x=>[x.k,x.p?x.at.filter(([d])=>d>x.p&&d>=A.a&&d<=A.z).length:0]).filter(x=>x[1]).map(([k,n])=>`[${esc(k)}] ${n}번`).join(', '))+lines('훈련해도 안 줄어드는 태그',stuck(A,B,range(2,end,raw)))+lines('고난도',hardInfo(coll()[0],A.z))+lines('새 포장',etcT(coll()[0]))+lines('얹는 훈련',trainHtml(top,trainNo(top,L,Object.keys(D[coll()]||{}).reduce((n,d)=>n+(d>=A.a&&d<=A.z?+D[coll()][d].gae||0:0),0))))+lines('AI 참조',aiUp([A,B,range(2,end,raw)].map(x=>recWeek(x,coll()[0]+'r').ai)))}
+  const p0=coll()[0],A=range(0,end,raw),B=range(1,end,raw),C=range(2,end,raw),L=flat().filter(i=>i.d>=A.a&&i.d<=A.z),P=flat().filter(i=>i.d>=B.a&&i.d<=B.z),ws=x=>new Set(x.filter(i=>i.rw&&!i.d28).map(i=>lab(i.name)).filter(Boolean)),re=[...ws(L)],pr=ws(P),top=A.tags[0]?.[0],m=Object.values(labels()).filter(x=>x.at.length>2&&!x.p&&x.at.at(-1)[0]<=A.z).sort((a,b)=>b.at.length-a.at.length),pk=tally([...L.filter(i=>/^(q|mv)$/.test(i.kind)).flatMap(i=>packOf(i.pack)),...hardWeek(p0+'h',A).pk.flatMap(([x,n])=>Array(n).fill(x))]),v=tally(L.filter(i=>i.re&&lab(i.name)).map(i=>lab(i.name))),gy=L.filter(i=>i.kind=='q'||(i.ntags||[]).includes('계')),g=tally(gy.map(i=>lab(i.gye)).filter(Boolean)),again=Object.values(labels()).map(x=>[x.k,x.p?x.at.filter(([d])=>d>x.p&&d>=A.a&&d<=A.z).length:0]).filter(x=>x[1]);
+  const U=byUnit(p0,A.a,A.z),T=[
+    twiceDo(re.filter(k=>pr.has(k))),stuck(A,B,C),againDo(v),
+    ...causeDo(A.tags,B.tags,g.length?{계:'중간 검산을 해요'}:{}),
+    g.length&&stp(`계산 실수 “${esc(g[0][0])}”에 교정 하나 쓰기`,`계산 실수 유형 가운데 가장 많아요 (${g[0][1]}개).`),
+    m.length&&stp(`[${esc(m[0].k)}] 원리 정리하기`,`같은 이름표가 ${m[0].at.length}번 나왔어요. 한 주에 하나만 정리해요.${m.length>1?` 다음 차례는 ${brs(m.slice(1,4).map(x=>x.k))}예요.`:''}`),
+    again.length&&stp(`${brs(again.map(x=>x[0]))} 원리 정리의 “주의” 줄에 덧붙이기`,`정리한 뒤에 또 막혔어요 (${brn(again)}).`),
+    trainDo(top,trainNo(top,L,Object.keys(D[coll()]||{}).reduce((n,d)=>n+(d>=A.a&&d<=A.z?+D[coll()][d].gae||0:0),0))),
+    hardInfo(p0,A.z),etcT(p0),aiDo([A,B,C].map(x=>recWeek(x,p0+'r').ai)),A.a>=plus(sun(now()),-7)&&stage(p0)];
+  return U.length||v.length||re.length||g.length||pk[0]||T.some(Boolean)?wwhere(U,'맞힌 문제는 단원을 안 적으니, 많이 푼 단원일수록 개수도 많아요.')+wagain(v,re)+(g.length||pk[0]?`<div class="wx">${lines('계산 실수 유형',cntOf(gy,'gye'))}${lines('가장 많은 포장',pk[0]&&tc(pk[0][0])+' '+pk[0][1])}</div>`:'')+wtodo(T):''}
+/* 수·과·사 주간 점검 맨 위: 푼 문제와 틀린 이유까지 */
+function weekTop(end){const p0=coll()[0],A=range(0,end),B=range(1,end),a=wkSum(p0+'r',A),b=wkSum(p0+'r',B),had=wrote(NB[nb].s,B.a,B.z),q=k=>had?b[k]:'–';
+  return`<p class="wn">${md(A.a)} 일 ~ ${md(A.z)} 토</p>${wtiles([['푼 문제',a.n,q('n')],['○',a.o,q('o')],['△',a.t,q('t')],['✕',a.x,q('x')]])}${a.no.length?`<p class="wn">${a.no.map(d=>`${md(d)} ${wd(d)}`).join(', ')}에 푼 문제 개수를 안 적었어요. 그날은 푼 문제와 ○에서 빠져요.</p>`:''}${wtags(A.tags,B.tags)}${weekInfo(end)||wtodo([])}`}
 /* 지난주에 의식한 태그가 그 전 주보다 줄었나. 푼 문항 수가 달라도 견줄 수 있게 100문항당으로 */
 function focEffect(end){const W=nextW(ds(new Date(Math.min(end,Date.now()))),'국어'),a=plus(W,-7),b=plus(W,-14),v=focus(a).v,K=flat('kd'),R=flat('kr').filter(i=>i.s?.[0]),q=(L,x)=>L.filter(i=>i.d>=x&&i.d<=plus(x,6)),n=x=>q(R,x).length,m=(x,t)=>q(K,x).flatMap(cnt).filter(y=>y==t).length;
   return v.length&&n(a)&&n(b)?v.map(t=>`${tc(t)} ${Math.round(m(b,t)/n(b)*100)} → ${Math.round(m(a,t)/n(a)*100)}`).join(', ')+' <small>(100문항에 나온 개수, 지지난주 → 지난주)</small>':''}
@@ -658,12 +700,30 @@ function krInfo(end){
   /* 원리 정리가 이미 있는 태그에 새로 생긴 교정 */
   const P0=K.filter(i=>i.kind=='p'),ad=names('kd').filter(n=>n.t>f&&n.t<=t).flatMap(n=>{const x=K.filter(i=>lab(i.name)==n.k).flatMap(i=>i.tags||[]).find(x=>P0.some(p=>p.t<n.t&&(p.tags||[]).includes(x)&&!String(p.names||'').includes(n.k)));return x?[[x,n.k]]:[]});
   const a4=tally(K.filter(i=>i.kind=='q'&&i.area&&i.d>plus(ds(new Date(Math.min(end,Date.now()))),-28)).map(i=>lab(i.area)));
-  return lines('재위반',v.map(([k,n])=>`[${esc(k)}] ${n}회`).join(', '))+lines('백지 실패한 교정',[...re].filter(Boolean).map(k=>`[${esc(k)}]${pr.has(k)?' <b>(2주째라 다시 설계해요)</b>':''}`).join(', '))+lines('처음 걸린 함정',nw.map(n=>`${esc(n)} (${rich(trapOf(n)?.[3]||'')})`).join(', '))+lines('원리 정리할 태그',pp.length&&`${pp.map(([x,n])=>`${rich('{'+x+'}')} 교정 ${n}개`).join(', ')}`)+lines('원리 정리에 덧붙일 교정',ad.map(([x,k])=>`${rich('{'+x+'}')} [${esc(k)}]`).join(', '))+lines('3주 연속 의식 태그',st.map(([x,L])=>`${rich('{'+x+'}')} ${L.length?L.map(k=>`[${esc(k)}]`).join(', ')+' 다시 설계해요':'교정을 다시 설계해요'}`).join(', '))+lines('실수 유형',sl.length>1&&`${cntOf(sl,'sil')||'문항마다 유형을 적으면 여기 나와요'}`)+lines('가장 많은 포장',pk[0]&&tc(pk[0][0])+' '+pk[0][1])+lines('새 포장',etcT('k'))+lines('의식 태그 효과',focEffect(end))+lines('최근 4주 제재',tcN(a4))+lines('얹는 훈련',trainHtml(kn('어')+kn('법')>(rd2[0]?.[1]||0)?'어':rd2[0]?.[0]))+lines('AI 참조',aiUp([0,1,2].map(ai)))+lines('다음 단계',krStage(end))}
+  const own=K.filter(i=>i.kind=='q'&&S(i.area)&&i.t>f&&i.t<=t),am={};for(const i of own){const x=flat('kr').find(y=>y.id==i.rid)?.s?.[0],g=am[lab(i.area)]??=[lab(i.area),0,0,''];g[x=='△'?2:1]++}
+  const Q=flat('kr').filter(i=>i.t>f&&i.t<=t&&i.s?.[0]),G=own.length?Object.values(am).sort((a,b)=>b[1]+b[2]-a[1]-a[2]):byBk(Q),sg=tally(sl.map(i=>lab(i.sil)).filter(Boolean)),tr=kn('어')+kn('법')>(rd2[0]?.[1]||0)?'어':rd2[0]?.[0];
+  const T=[
+    twiceDo([...re].filter(x=>x&&pr.has(x))),
+    ...st.map(([x,L])=>stp(L.length?`${brs(L)} 교정 다시 설계하기`:`${tc(x)} 태그의 교정 다시 설계하기`,`${tc(x)} 태그가 3주째 의식 태그예요.`)),
+    againDo(v),
+    nw.length&&stp('처음 걸린 함정 챙기기','새 함정은 다음 주에 바로 의식해야 또 안 걸려요.')+nw.map(n=>`<p class="wv"><b>${esc(n)}</b> ${rich(trapOf(n)?.[3]||'')}</p>`).join(''),
+    sl.length>1&&(sg.length?stp(`“${esc(sg[0][0])}” 실수에 교정 하나 쓰기`,`${tc('실')} 태그가 ${sl.length}개 나왔고, 이 유형이 가장 많아요.`):stp(`${tc('실')} 문항마다 실수 유형 고르기`,`${tc('실')} 태그가 ${sl.length}개 나왔어요.`)),
+    pp.length&&stp(`${tc(pp[0][0])} 원리 정리하기`,`서로 다른 교정이 ${pp[0][1]}개 쌓였어요. 한 주에 하나만 정리해요.${pp.length>1?` 다음 차례는 ${pp.slice(1,4).map(x=>tc(x[0])).join(' ')}예요.`:''}`),
+    ad.length&&stp('원리 정리에 새 교정 덧붙이기','원리 정리가 있는 태그에 새 교정이 생겼어요.')+ad.map(([x,k])=>`<p class="wv">${tc(x)} [${esc(k)}]</p>`).join(''),
+    trainDo(tr),etcT('k'),aiDo([0,1,2].map(ai)),krStage(end)];
+  return G.length||v.length||L.length||T.some(Boolean)?wwhere(G)+wagain(v,[...re].filter(Boolean))+((x=>x&&`<div class="wx">${x}</div>`)(lines('실수 유형',cntOf(sl,'sil'))+lines('가장 많은 포장',pk[0]&&tc(pk[0][0])+' '+pk[0][1])+lines('의식 태그 효과',focEffect(end))+lines('최근 4주 제재',tcN(a4))))+wtodo(T):''}
+/* 국어 주간 점검 맨 위 */
+function krTop(end){const n=b=>{const[f,t]=span(end,b),o={n:0,'○':0,'△':0,'✕':0};for(const i of flat('kr'))if(i.t>f&&i.t<=t&&i.s?.[0]){o.n++;o[i.s[0]]++}return o},a=n(0),b=n(1),o=krRate(...span(end)),q=krRate(...span(end,1)),A=weekly(end),B=weekly(end,1),h=x=>b.n?b[x]:'–';
+  return`<p class="wn">지난 점검 뒤로 적은 것이에요.</p>${wtiles([['푼 문항',a.n,h('n')],['○',a['○'],h('○')],['△',a['△'],h('△')],['✕',a['✕'],h('✕')]],'지난번')}<p class="wn">○ 비율은 ${pc(o.r)} (지난번 ${pc(q.r)}), ★ 문항은 ${pc(o.sr)} (지난번 ${pc(q.sr)})예요.</p>${wtags(A.tags,B.tags||[],'지난번')}${krInfo(end)||wtodo([])}`}
 /* 영어: 같은 신호가 2주 연속일 때만, 한 번에 하나 */
-function engFix(a,b,c){const R=rows('en2'),n=(x,t)=>Object.fromEntries(x.tags)[t]||0,both=f=>f(a)&&f(b),o=[];
+function engL(a,b,c){const R=rows('en2'),n=(x,t)=>Object.fromEntries(x.tags)[t]||0,both=f=>f(a)&&f(b),o=[];
   if(both(x=>x.p1!=null&&x.p1<.6))o.push(0);if(both(x=>x.p1>.85&&x.mv<35)&&a.wk>=4)o.push(1);if(both(x=>x.p1>=.6&&x.p7!=null&&x.p7<.6))o.push(2);if(both(x=>n(x,'문')>n(x,'어')))o.push(4);if(both(x=>n(x,'논')&&x.tags[0][0]=='논'))o.push(6);
   const U=x=>parseFloat(x.ul);if(c&&a.grad>b.grad&&b.grad>c.grad&&U(a)>=U(b)&&U(b)>=U(c))o.push(3);if(both(x=>x.lis!=null&&x.lis<=14))o.push(7);
-  return[...o.sort((x,y)=>x-y).map(i=>stp(ENF[i],rich(R[i][0]))),...(both(x=>x.gm>4)?[stp('졸업 단어 다시 챙기기','졸업 단어를 5개 이상 놓쳤어요.',['새 단어를 하루 10개 줄여요.','졸업 단어를 더 확인해요.'])]:[])].join('')}
+  return[...o.sort((x,y)=>x-y).map(i=>stp(ENF[i],'2주째 이어졌어요. '+rich(R[i][0])+'.')),...(both(x=>x.gm>4)?[stp('졸업 단어 다시 챙기기','2주째 졸업 단어를 5개 이상 놓쳤어요.',['새 단어를 하루 10개 줄여요.','졸업 단어를 더 확인해요.'])]:[])]}
+const engFix=(a,b,c)=>engL(a,b,c).join('');
+/* 영어 주간 점검 맨 위 */
+function engTop(end){const W=[0,1,2].map(n=>engWeek(range(n,end))),[a,b,c]=W,L=flat('ed').filter(i=>i.d>=a.a&&i.d<=a.z),P=flat('ed').filter(i=>i.d>=b.a&&i.d<=b.z),v=tally(L.filter(i=>i.re&&lab(i.name)).map(i=>lab(i.name))),Q=x=>flat('er').filter(i=>i.d>=x.a&&i.d<=x.z&&i.s?.[0]),q=Q(a),q0=Q(b),n=(L,k)=>L.filter(i=>i.s[0]==k).length,h=k=>q0.length?n(q0,k):'–';
+  return`<p class="wn">${md(a.a)} 일 ~ ${md(a.z)} 토</p>${wtiles([['아침 통과율',pc(a.p1),pc(b.p1)],['7일 통과율',pc(a.p7),pc(b.p7)],['지문당 밑줄',a.ul,b.ul],['졸업 단어',a.grad+'개',b.grad+'개']])}${wtiles([['푼 문항',q.length,q0.length||'–'],['○',n(q,'○'),h('○')],['△',n(q,'△'),h('△')],['✕',n(q,'✕'),h('✕')]])}${wtags(a.tags,b.tags)}${wwhere(byBk(q))}${wagain(v,[])}${wtodo([...engL(a,b,c),againDo(v)])}`}
 /* 기준 화면 */
 function table(T){const h=T[0].map(bare),R=T.slice(1),nm=s=>bare(s).replace(/ ?\(.*/,'');let g=0;
   while(g<h.length-2&&R.length>5&&R.filter((r,i)=>i&&nm(r[g])==nm(R[i-1][g])).length>R.length/3)g++;
@@ -694,7 +754,7 @@ const S=x=>String(x??'').trim(),locOf=i=>[i.pg&&S(i.pg)+'쪽',i.no&&S(i.no)+'번
 const bn=i=>D.map?.books?.[i?.bk]?.nm||'',wh=i=>[bn(i),i.loc].filter(Boolean).join(' ')||'문제';
 const fixLoc=i=>{if(!i.loc||i.pg||i.no||i.loc0)return i;const m=/^(?:p\.?\s*)?(\d+)\s*(?:쪽|p\.?)?[\s·,]+(\d+)\s*번?$/i.exec(i.loc.trim()),n=/^(\d+)\s*번$/.exec(i.loc.trim());if(m){i.pg=m[1];i.no=m[2]}else if(n)i.no=n[1];else i.loc0=i.loc;return i};
 /* 고르기 창 */
-const unitG=()=>{const k=nb[0],M=MAP[k+'i'][0][1],old=[...new Set(flat(k+'c').map(i=>lab(i.unit)).filter(u=>u&&!M.includes(u)))];return[...(old.length?[['전에 쓴 단원',old.map(x=>[x])]]:[]),[old.length?'단원':'',M.map(x=>[x])]]};
+const unitG=()=>{const k=nb[0],M=MAP[k+'i'][0][1],old=[...new Set([...flat(k+'c'),...flat(k+'r')].map(i=>lab(i.unit)).filter(u=>u&&!M.includes(u)))];return[...(old.length?[['전에 쓴 단원',old.map(x=>[x])]]:[]),[old.length?'단원':'',M.map(x=>[x])]]};
 const fixG=t=>{const A={},B={};for(const i of flat())if(i.name&&i.kind!='p'){const k=lab(i.name),o=[...(i.tags||[]),...(i.ntags||[])].some(x=>t.includes(x))?A:B;o[k]=[k,`${i.sig||''} → ${i.act||''}`]}for(const k in A)delete B[k];const a=Object.values(A),b=Object.values(B);return[...(a.length?[[[...t].map(x=>`{${x}}`).join('·')+' 교정',a]]:[]),...(b.length?[[a.length?'다른 교정':'적은 교정',b]]:[])]};
 const trapG=()=>[...new Set(TRAP.map(t=>t[0]))].map(g=>[g,TRAP.filter(t=>t[0]==g).map(t=>[t[1],t[2]])]);
 const tagDef=(t,g)=>{const R=/^k/.test(nb)?(g=='문학'?TK2:g=='따로'?TK3:TK1)[t]||(g='따로',TK3[t]):nb=='er'?TE[t]||TK3[t]:(nb[0]=='o'?TO:TM)[t];return nb=='er'?[TN[t],SHORT.e[t]||R?.[1]||'']:!R?[TN[t],'']:/^k/.test(nb)?[g=='따로'?TN[t]:R[0],g=='따로'?R[1]:R[2]||R[1]]:[R[0],SHORT[nb[0]=='o'?'o':'m'][t]||R[1]]};
@@ -754,7 +814,7 @@ function field(it,f){
   if(f.t=='tags'){const k=f.k||'tags',v=it[k]||[];return`<div class="f h" data-tags="${k}"><span>${esc(f.l||'태그')} ${TREF[nb]?bt(TREF[nb],'기준'):''}</span>${pkb(it,f)}${v.length?`<div class="ti">${v.map(t=>[t,tagText(t,it)]).filter(x=>x[1]).map(([t,[n,d]])=>`<p><i class="tc">${t}</i> <b>${esc(n)}</b> ${esc(d)}</p>`).join('')}</div>`:''}</div>`}
   if(f.t=='ks'){const s=it.s||[],g=(n,l)=>`<span class="lb">${l}</span><span>${['○','△','✕'].map(v=>`<button class="tg" data-ks="${n}${v}" aria-pressed="${s[n]==v}" aria-label="${l} ${v}">${v}</button>`).join('')}</span>`;return`<div class="tags w3">${g(0,'처음 기호')}</div>${s[0]=='✕'?`<div class="tags w3">${g(1,f.l)}</div>`:''}`}
   if(f.t=='sy')return it.from?`<div class="f w2"><span>기호</span><b class="ch">${sd(it.s)}</b> <small style="color:var(--mut)">${md(it.from.d)} 문제 재도전</small></div>`:`<div class="tags w2"><span class="lb">기호</span><span>${['✕','△'].map(v=>`<button class="tg" data-sy="${v}" aria-pressed="${it.s?.[0]==v}">${v}</button>`).join('')}</span></div>`;
-  if(f.t=='lv')return`<div class="tags"><span class="lb">해설 본 정도</span><span><label class="hn">힌트<input data-k="lvn" id="${it.id}-lvn" value="${/^힌트 /.test(it.lv||'')?+it.lv.slice(3)||'':''}" ${NP} maxlength="3" autocomplete="off" aria-label="힌트: 본 해설 줄 수">줄</label>${['해설','강의','AI'].map(v=>`<button class="tg" data-lv="${v}" aria-pressed="${it.lv==v}">${v}</button>`).join('')}</span>${bt(nb[0]=='o'?'os2 os3':'ms2 ms3','기준')}</div>`;
+  if(f.t=='lv')return`<div class="tags w4"><span class="lb">해설 본 정도</span><span><label class="hn">힌트<input data-k="lvn" id="${it.id}-lvn" value="${/^힌트 /.test(it.lv||'')?+it.lv.slice(3)||'':''}" ${NP} maxlength="3" autocomplete="off" aria-label="힌트: 본 해설 줄 수">줄</label>${['해설','강의','AI'].map(v=>`<button class="tg" data-lv="${v}" aria-pressed="${it.lv==v}">${v}</button>`).join('')}</span>${bt(nb[0]=='o'?'os2 os3':'ms2 ms3','기준')}</div>`;
   if(f.t=='res')return resLine(it);
   if(f.t=='send'){const n=(it.sent2||[]).length;return`<label class="f w4"><span>막힌 단어 (쉼표로, 하루 10개까지)</span>${inp(it,{k:'wd',l:'막힌 단어'})}</label><div class="tags w2" style="align-self:end"><button class="tg" data-send>단어 노트로 보내기</button></div>${n?`<small class="f" style="color:var(--mut);font-size:14px">보냄: ${esc(it.sent2.join(', '))}</small>`:''}`}
   if(f.t=='tog')return`<div class="tags"><button class="tg" data-tog="${f.k}" aria-pressed="${!!it[f.k]}">${f.l}</button></div>`;
@@ -764,9 +824,9 @@ function field(it,f){
   if(f.t=='mark')return`<div class="mark f h2" data-mark style="display:grid;gap:8px">${cover?`<div class="sent">${esc(it.sent)}</div>`:sentence(it)}</div>`;
   if(f.t=='due'&&it.mv)return`<div class="more"><span class="badge">${md(it.mv.d)}로 옮김</span></div>`;
   if(f.t=='due')return`<div class="more" style="align-items:center"><small style="color:var(--mut);font-size:15px">다시 해석할 날 ${md(due(date))} (금)</small><button data-tog="done" aria-pressed="${!!it.done}">${it.done?'✓ 다시 해석했어요':'다시 해석하면 누르기'}</button></div>`;
-  if(f.t=='auto'&&nb=='ed'){const a=engWeek(range(0,date)),b=engWeek(range(1,date));return`<div class="f sum"><span>${md(a.a)} 일 ~ ${md(a.z)} 토 (괄호는 지난주)</span>아침 통과율 ${pc(a.p1)} (${pc(b.p1)}) · 7일 통과율 ${pc(a.p7)} (${pc(b.p7)}) · 졸업 ${a.grad}개<br>지문당 밑줄 ${a.ul} (${b.ul}) · 태그 ${tcN(a.tags)||'없음'}${(x=>x&&lines('2주째 이어져서 바꿀 것',x))(engFix(a,b,engWeek(range(2,date))))}${bt('en2','숫자를 보고 고치는 법')}</div>`}
-  if(f.t=='auto'&&NB[nb].g){const a=range(0,date);return`<div class="f sum"><span>${md(a.a)} 일 ~ ${md(a.z)} 토</span>태그 ${tcN(a.tags)||'없음'}${weekInfo(date)}${bt(WS[nb][0]+' '+(nb[0]=='o'?'ow3':'mw3'),'세어 보기 기준')}</div>`}
-  if(f.t=='auto'){const a=weekly(it.t),o=krRate(...span(it.t)),q=krRate(...span(it.t,1));return`<div class="f sum"><span>지난 점검 뒤로 (괄호는 지난번)</span>○ 비율 ${pc(o.r)} (${pc(q.r)}) · ★ 문항 ${pc(o.sr)} (${pc(q.sr)})<br>태그 ${tcN(a.tags)||'없음'}<br>백지 실패한 교정 ${a.re}개 · 재위반 ${a.vio}회 · 새 교정 이름 ${a.nw}개${krInfo(it.t)}</div>${focBox(nextW(date))}`}
+  if(f.t=='auto'&&nb=='ed')return`<div class="f wr">${engTop(date)}${bt('en2','숫자를 보고 고치는 법')}</div>`;
+  if(f.t=='auto'&&NB[nb].g)return`<div class="f wr">${weekTop(date)}${bt(WS[nb][0]+' '+(nb[0]=='o'?'ow3':'mw3'),'세어 보기 기준')}</div>`;
+  if(f.t=='auto')return`<div class="f wr">${krTop(it.t)}</div>${focBox(nextW(date))}`;
   return fld(it,f);
 }
 function card(it,no){
@@ -845,11 +905,13 @@ function render(){slShut();
   if(chk)drawChk();else{week();list()}if(look=='st')stats();else if(look=='ref')guide();else if(look)all();stat();
 }
 const find=id=>items().find(i=>i.id==id);
+/* 오답 기록: 앞 문제의 단원을 이어 쓴다(같은 교재가 먼저). 모의고사는 문제마다 단원이 달라서 비워 둔다 */
+const lastUnit=bk=>{if(!/^[mso]r$/.test(coll())||D.map?.books?.[bk]?.ty=='m')return'';const L=flat().filter(i=>i.d<=date&&!i.from&&S(i.unit)&&D.map?.books?.[i.bk]?.ty!='m');return S((L.filter(i=>(i.bk||'')==(bk||'')).at(-1)||L.at(-1))?.unit)};
 function add(kind,extra={},at){if(date>now())toast('아직 오지 않은 날이에요. 날짜를 확인해 주세요.');
   D[coll()]??={};D[coll()][date]??={items:[]};
-  const last=items().at(-1),it={id:uid(),kind,t:Date.now(),...(last?.unit&&!extra.name&&NB[nb].kinds.i?{unit:last.unit}:{}),...(hasPos(NB[nb],kind)&&!extra.rid&&curBook()?{bk:curBook()}:{}),...extra};
+  const last=items().at(-1),it={id:uid(),kind,t:Date.now(),...(last?.unit&&!extra.name&&NB[nb].kinds.i?{unit:last.unit}:{}),...(hasPos(NB[nb],kind)&&!extra.rid&&curBook()?{bk:curBook()}:{}),...extra};{const u=!('unit'in extra)&&!extra.from&&lastUnit(it.bk);if(u)it.unit=u}
   items().splice(at??items().length,0,it);foldKey();cur=it.id;op={};pg=null;touch();list();week();
-  if(extra.rid)return;
+  if(extra.rid||kind=='w')return;
   const sel=nb=='ew'?'[data-k=w]':NB[nb].kinds[kind].cn?`[data-k=name]`:`input,textarea,select`;
   $(`[data-id="${it.id}"]`)?.querySelector(sel)?.focus();
 }
@@ -898,7 +960,7 @@ function resLine(it){
   return waiting(coll(),date).some(i=>i.id==it.id)&&(it.td||rd(coll(),date)<=now())?`<div class="du" style="grid-column:span 6" data-rd="${date}" data-ri="${it.id}"><small>다시 푼 결과</small>${resBtns()}</div>`:'';
 }
 /* 오늘 날짜로 옮긴다. 되돌리기는 옮긴 것까지 지운다 */
-function move(c,d,it,s,extra={}){const t=now(),n={id:uid(),kind:'q',t:Date.now(),...posOf(it),s,from:{d,id:it.id},...(it.solved?{solved:1}:{}),...extra};have(c,t).items.push(n);it.mv={d:t,id:n.id};touch(c,t)}
+function move(c,d,it,s,extra={}){const t=now(),n={id:uid(),kind:'q',t:Date.now(),...posOf(it),s,from:{d,id:it.id},...(it.solved?{solved:1}:{}),...(it.unit?{unit:it.unit}:{}),...extra};have(c,t).items.push(n);it.mv={d:t,id:n.id};touch(c,t)}
 function unmove(c,it){const m=it.mv;if(m&&D[c][m.d]){D[c][m.d].items=D[c][m.d].items.filter(x=>x.id!=m.id);touch(c,m.d)}}
 function change(c,d,id,fn){const a=D[c][d].items,i=a.findIndex(x=>x.id==id),old=JSON.parse(JSON.stringify(a[i])),om=old.mv,ob=JSON.stringify(om&&D[c][om.d]?.items),msg=fn(a[i]);touch(c,d);
   undo=()=>{const b=D[c][d].items,j=b.findIndex(x=>x.id==id);if(b[j].mv&&!om)unmove(c,b[j]);if(om&&!b[j].mv&&ob){D[c][om.d].items=JSON.parse(ob);touch(c,om.d)}b[j]=old;touch(c,d);render()};toast(msg,'되돌리기');render()}
@@ -924,8 +986,8 @@ function similar(c){const p=c[0],I=p+'i',t=now();if(near(7)||!ready[c]||!ready[I
     ...Object.values(labels(I)).filter(x=>x.at.length==2&&!x.p).map(x=>({c:I,d:x.at[1][0],i:D[I][x.at[1][0]].items.find(z=>z.id==x.at[1][2]),l:x.k,y:'이름표가 2번째'})).filter(x=>!x.i.fu),
     ...flat(I).filter(i=>i.kind=='p'&&!i.fu&&!i.n&&S(i.label)&&(S(i.sig)||S(i.act))&&i.d>=plus(t,-7)&&i.d<=t).map(i=>({c:I,d:i.d,i,l:S(i.label),y:'덮고 바로 시험'}))]}
 const simBox=L=>L.length?`<div class="box"><b>비슷한 문제 ${L.length}개</b><p>같은 이름표의 새 문제를 1개씩 풀고 결과를 눌러요. △나 ✕를 누르면 오늘 오답 기록에도 적혀요.</p>${L.map(x=>`<div class="du" data-rc="${x.c}" data-rd="${x.d}" data-ri="${x.i.id}"><b>${x.i.kind=='p'?'원리 정리 뒤':esc(wh(x.i))}</b><small>${x.y}</small><span class="rs"><button class="tg" data-see aria-expanded="false">이름표 보기</button>${['○','△','✕'].map(v=>`<button class="tg" data-fu="${v}" aria-label="비슷한 문제 결과 ${v}">${v}</button>`).join('')}<button class="tg" data-fu="–">건너뛰기</button></span><p class="see" hidden>${x.l?`[${esc(x.l)}]`:'이름표가 없어요. 아이디어 노트에 이름표를 적었는지 봐요.'}</p></div>`).join('')}</div>`:'';
-function simPut(c,d,id,v){const R=coll(),t=now();D[c][d].items.find(x=>x.id==id).fu={v,d:t};touch(c,d);render();let n='';
-  if(/[△✕]/.test(v)){add('q',{s:[v]});n=cur}
+function simPut(c,d,id,v){const R=coll(),t=now(),i0=D[c][d].items.find(x=>x.id==id),u0=S(i0.unit||(D[R]?.[d]?.items||[]).find(x=>x.id==i0.rid)?.unit);i0.fu={v,d:t};touch(c,d);render();let n='';
+  if(/[△✕]/.test(v)){add('q',{s:[v],...(u0?{unit:u0}:{})});n=cur}
   undo=()=>{const j=D[c][d].items.find(x=>x.id==id);if(j)delete j.fu;touch(c,d);const P=D[R][t];if(n&&P){P.items=P.items.filter(x=>x.id!=n);touch(R,t)}render()};
   toast(n?'오늘 오답 기록에 넣었어요. 쪽과 번호를 적어요.':v=='○'?'○ 확인했어요.':'건너뛰었어요.','되돌리기')}
 /* 일요일(빠뜨렸으면 다음 공부 날)에 볼 것: 지난주에 끝난 문제의 발상, 멈춘 문제 */
@@ -1015,7 +1077,7 @@ function slowRate(p,a,z){const F=firstSlow(p),R=p+'r';if(!F||z<F)return null;if(
 const hardM=(c,R)=>{const h=hardWeek(c,R);return[{l:'고난도: 적은 문제',v:h.n},{l:'고난도: 처음 ○ 비율',v:h.o,p:1}]};
 const inNb=(k,f)=>{const o=nb;nb=k;try{return f()}finally{nb=o}};
 /* 주간 통계 아래에 붙는 안내. 국어는 주간 점검에서 끊어 세므로 이번 주에만 보인다 */
-function wkBox(s){if(per!='w')return'';const[a,z]=span2('w',at),i=KEY[s]&&KEY[s]+'i',t=i?inNb(i,()=>weekInfo(z,1))+lines('다음 주 의식 교정',esc(aimT(KEY[s],plus(a,7))))+lines('다음 단계',a>=plus(sun(now()),-7)&&stage(KEY[s])):s=='국어'&&a==sun(now())?inNb('kd',()=>krInfo(Infinity)):'';return t?`<h2>주간 점검에서 볼 것</h2>${s=='국어'?'<p>지난 주간 점검 뒤로</p>':''}<div class="sum">${t}</div>`:''}
+function wkBox(s){if(per!='w')return'';const[a,z]=span2('w',at),i=KEY[s]&&KEY[s]+'i',t=i?inNb(i,()=>weekInfo(z,1))+(x=>x&&`<div class="wx">${x}</div>`)(lines('다음 주 의식 교정',esc(aimT(KEY[s],plus(a,7)))))+'':s=='국어'&&a==sun(now())?inNb('kd',()=>krInfo(Infinity)):'';return t?`<h2>주간 점검에서 볼 것</h2>${s=='국어'?'<p>지난 주간 점검 뒤로</p>':''}<div class="wr wrs">${t}</div>`:''}
 const fmt=q=>q.v==null?'–':q.p?pc(q.v):q.f?q.v.toFixed(1):q.v;
 /* 최근 4주(z까지). n=판단한 것, m=그 가운데 어긋난 것 */
 function judge(s,z){const a=plus(z,-27),on=d=>d&&d>=a&&d<=z,o=[],P=(l,L,f,w)=>{if(L.length)o.push({l,n:L.length,m:L.filter(f).length,w})};
@@ -1041,7 +1103,7 @@ function stats(){
   <h2>전 과목</h2><p>${sname(per,at)}</p><div class="ov"><div class="hd"><span></span><span>푼 문제</span><span>✕ 비율</span><span>적은 날</span></div>${Object.keys(COL).map(t=>{const o=measure(t,...span2(per,at));return`<div><span>${t}</span><span>${o.n}</span><span>${pc(o.x)}</span><span>${o.days}일</span></div>`}).join('')}</div>
   <button class="pill" id="exS" style="margin-top:26px">${PN[per][2]} 노트와 통계 내보내기</button>`;
 }
-function statText(a,z){const len=Math.round((pd(z)-pd(a))/864e5)+1,p=len==1?'d':len==7?'w':'m',[b,y]=span2(p,shift(p,a,-1));return'\n# 통계 (괄호는 '+PN[p][1]+')\n'+Object.keys(COL).map(s=>{const c=measure(s,a,z),o=measure(s,b,y);return`\n## ${s}\n${c.m.map((q,i)=>`- ${q.l}: ${fmt(q)} (${fmt(o.m[i])})`).join('\n')}\n- 태그: ${c.tags.map(([t,n])=>t+' '+n).join(', ')||'없음'}\n${judge(s,z>now()?now():z).map(q=>`- 내 판단과 실제 (최근 4주), ${q.l}: ${q.n}개 중 ${q.m}개\n`).join('')}${s=='국어'&&p=='w'?`- 다음 주 의식 태그: ${focT(plus(a,7))||'없음'}\n- 다음 주 연필 표시할 교정: ${markT(plus(a,7))||'없음'}\n- 의식 태그에 속한 교정 (추천 순): ${markC(plus(a,7))||'없음'}\n`:KEY[s]&&p=='w'?`- 다음 주 의식 교정: ${aimT(KEY[s],plus(a,7))||'없음'}\n`:''}`}).join('')}
+function statText(a,z){const len=Math.round((pd(z)-pd(a))/864e5)+1,p=len==1?'d':len==7?'w':'m',[b,y]=span2(p,shift(p,a,-1));return'\n# 통계 (괄호는 '+PN[p][1]+')\n'+Object.keys(COL).map(s=>{const c=measure(s,a,z),o=measure(s,b,y);return`\n## ${s}\n${c.m.map((q,i)=>`- ${q.l}: ${fmt(q)} (${fmt(o.m[i])})`).join('\n')}\n- 태그: ${c.tags.map(([t,n])=>t+' '+n).join(', ')||'없음'}\n${KEY[s]?`- △·✕가 나온 곳: ${byUnit(KEY[s],a,z).map(([u,x,t,l])=>`${u} ${x+t} (✕ ${x})${l?' '+bare(l.replace(/<[^>]+>/g,'')):''}`).join(', ')||'없음'}\n`:''}${judge(s,z>now()?now():z).map(q=>`- 내 판단과 실제 (최근 4주), ${q.l}: ${q.n}개 중 ${q.m}개\n`).join('')}${s=='국어'&&p=='w'?`- 다음 주 의식 태그: ${focT(plus(a,7))||'없음'}\n- 다음 주 연필 표시할 교정: ${markT(plus(a,7))||'없음'}\n- 의식 태그에 속한 교정 (추천 순): ${markC(plus(a,7))||'없음'}\n`:KEY[s]&&p=='w'?`- 다음 주 의식 교정: ${aimT(KEY[s],plus(a,7))||'없음'}\n`:''}`}).join('')}
 
 /* ---------- 주간 점검: 맨 위 단추에서 과목을 골라 시작한다. 이번 주(일~토)에 적은 것이 있으면 그것을 연다 ---------- */
 const WK={국어:'kd',수학:'mi',영어:'ed',과학:'si',사회:'oi'};
