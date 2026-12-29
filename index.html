@@ -456,7 +456,8 @@ const REF={"S":{"kt1":{"t":"독서 태그","b":[[["태그","능력","한 줄 정
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const plus=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
-const now=()=>ds(new Date()),W='일월화수목금토',wd=s=>W[pd(s).getDay()];
+/* 공부 하루는 새벽 4시에 바뀐다 */
+const now=()=>ds(new Date(Date.now()-144e5)),W='일월화수목금토',wd=s=>W[pd(s).getDay()];
 const stamp=t=>ds(t)+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),fullD=v=>`${+v.slice(0,4)}년 ${+v.slice(5,7)}월 ${+v.slice(8,10)}일 (${wd(v.slice(0,10))})${v.slice(10)}`;
 const md=s=>`${+s.slice(5,7)}/${+s.slice(8)}`,sun=s=>plus(s,-pd(s).getDay());
 const circ=n=>n<=20?String.fromCharCode(9311+n):n+'.';
@@ -467,16 +468,20 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- 저장 ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem('tn:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('tn:'+k):localStorage.setItem('tn:'+k,JSON.stringify(v))}catch{}}};
-let D={},ready={},pend=ls.get('pend')||{},busy={},timer,db=null,mode='wait';
+let D={},ready={},pend=ls.get('pend')||{},base={},bad=0,busy={},timer,db=null,mode='wait';
 $('#nojs').hidden=true;
 let nb=ls.get('nb')||'kr',date=now(),look=false,cover=false,undo=null,only=null,chk=null;
 if(!NB[nb])nb='kr';
 const coll=()=>NB[nb].c,doc=(c=coll(),d=date)=>D[c]?.[d]||{items:[]},items=()=>doc().items;
 let lsOK=1;try{localStorage.setItem('tn:t','1');localStorage.removeItem('tn:t')}catch{lsOK=0}
-const stat=()=>{$('#warn').hidden=mode!='off'||!!lsOK;$('#stat').textContent=mode=='off'?(lsOK?'이 기기에 임시로 보관 중':'저장 안 됨'):mode=='wait'?'':Object.keys(pend).length?'저장 중':'저장됨'};
+const WARN=$('#warn').textContent,stat=()=>{const f=bad>1&&mode!='off'&&Object.keys(pend).length>0;$('#warn').hidden=!f&&(mode!='off'||!!lsOK);$('#warn').textContent=f?'저장이 안 되고 있어요. 백업부터 하고, 기기 저장 공간을 비운 뒤 앱을 껐다 켜 주세요.':WARN;$('#stat').textContent=f?'저장 못 함':mode=='off'?(lsOK?'이 기기에 임시로 보관 중':'저장 안 됨'):mode=='wait'?'':Object.keys(pend).length?'저장 중':'저장됨'};
 const have=(c,d)=>{D[c]??={};D[c][d]??={items:[]};D[c][d].items??=[];return D[c][d]};
+const bare0=(v,k)=>JSON.stringify({...v,ts:0,hts:0,...(k?{items:0}:{})});
+function stampDoc(c,d){const v=D[c][d],o=pend[c+'/'+d]||base[c+'/'+d]||{},P=new Map((o.items||[]).map(i=>[i.id,i])),t=Date.now();for(const i of v.items||[]){const p=P.get(i.id);if(!p||bare0(p)!=bare0(i))i.ts=t}if(bare0(o,1)!=bare0(v,1))v.hts=t}
+/* 같은 기록이 양쪽에 있을 때: 나중에 고친 쪽. 고친 때를 모르면 빈 칸만 서로 채운다 */
+const later=(m,o,k)=>(m[k]||0)!=(o[k]||0)?((m[k]||0)>(o[k]||0)?m:o):{...o,...m,...Object.fromEntries(Object.keys(m).filter(x=>x!='items'&&Array.isArray(m[x])&&Array.isArray(o[x])&&o[x].length>m[x].length).map(x=>[x,o[x]]))};
 function touch(c=coll(),d=date){
-  D[c]??={};D[c][d]??={items:[]};
+  D[c]??={};D[c][d]??={items:[]};if(ready[c]&&!pend[c+'/'+d])base[c+'/'+d]??={items:[]};stampDoc(c,d);
   pend[c+'/'+d]=JSON.parse(JSON.stringify(D[c][d]));ls.set('pend',pend);stat();
   clearTimeout(timer);timer=setTimeout(flush,700);clearTimeout(touch.t);touch.t=setTimeout(side,60);
 }
@@ -484,28 +489,43 @@ async function flush(){
   if(!db)return;
   if(db.bulk){const K=Object.keys(pend).filter(p=>!busy[p]&&pend[p]&&(ready[p.split('/')[0]]||p.startsWith('map/')));
     if(K.length>20){const j=K.map(p=>JSON.stringify(pend[p]));K.forEach(p=>busy[p]=1);stat();
-      try{await db.bulk(K.map((p,i)=>[p,JSON.parse(j[i])]));K.forEach((p,i)=>{if(JSON.stringify(pend[p])==j[i])delete pend[p]});ls.set('pend',pend);mode='on'}catch{setTimeout(flush,6000)}
+      try{await db.bulk(K.map((p,i)=>[p,JSON.parse(j[i])]));K.forEach((p,i)=>{base[p]=JSON.parse(j[i]);if(JSON.stringify(pend[p])==j[i])delete pend[p]});ls.set('pend',pend);bad=0;mode='on'}catch{bad++;setTimeout(flush,6000)}
       K.forEach(p=>delete busy[p]);if(Object.keys(pend).length&&mode=='on'){clearTimeout(timer);timer=setTimeout(flush,900)}return stat()}}
   for(const p of Object.keys(pend)){
     if(busy[p]||!pend[p])continue;
     const c=p.split('/')[0];if(!ready[c]&&c!='map')continue;
     const v=pend[p],j=JSON.stringify(v);busy[p]=1;
-    try{await db.doc(p).set(v);if(JSON.stringify(pend[p])==j){delete pend[p];ls.set('pend',pend)}mode='on'}
-    catch(e){mode=e?.code=='revoked'||e?.code=='not_granted'||e?.code=='invalid_argument'?'off':'on';setTimeout(flush,6000)}
+    try{const o=await db.doc(p).set(v,base[p])||v,k=p.slice(c.length+1);bad=0;
+      if(o!==v&&JSON.stringify(o)!=j){const n=merge3(v,pend[p],o);(D[c]??={})[k]=cp(n);if(JSON.stringify(n)==JSON.stringify(o))delete pend[p];else pend[p]=n;ls.set('pend',pend);if(c==coll()&&k==date&&!look&&!document.activeElement?.closest?.('#list,#head'))render()}
+      else if(JSON.stringify(pend[p])==j){delete pend[p];ls.set('pend',pend)}base[p]=cp(o);mode='on'}
+    catch(e){bad++;mode=e?.code=='revoked'||e?.code=='not_granted'||e?.code=='invalid_argument'?'off':'on';setTimeout(flush,6000)}
     delete busy[p];if(pend[p]&&mode=='on'){clearTimeout(timer);timer=setTimeout(flush,900)}
   }
   stat();
 }
 let cloud=false;
+const cp=v=>JSON.parse(JSON.stringify(v));
+/* b=내가 마지막으로 본 것, m=내 것, c=지금 저장된 것(다른 창이 고침). 내가 바꾼 것만 c에 얹는다 */
+function merge3(b,m,c){
+  const J=JSON.stringify,mix=(b,m,c)=>{const o={...c};for(const k of new Set([...Object.keys(b),...Object.keys(m)]))if(k!='items'&&J(b[k])!=J(m[k])){if(m[k]===undefined)delete o[k];else o[k]=m[k]}return o};
+  const o=mix(b,m,c);if(!m.items&&!c.items)return cp(o);
+  const M=x=>new Map((x.items||[]).map(i=>[i.id,i])),B=M(b),C=M(c),I=M(m),L=[];
+  for(const[id,i]of I){const p=B.get(id),q=C.get(id);if(!p||!q){if(!p||J(p)!=J(i))L.push(i)}else L.push(mix(p,i,q))}
+  for(const[id,i]of C)if(!B.has(id)&&!I.has(id))L.push(i);
+  o.items=L;return cp(o)}
 async function localDB(){
   const q=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
-  const o=indexedDB.open('tajanote',1);o.onupgradeneeded=()=>o.result.createObjectStore('docs');
-  const I=await Promise.race([q(o),new Promise((_,n)=>setTimeout(n,5000))]),L=[],ch=window.BroadcastChannel?new BroadcastChannel('tajanote'):null;
-  const get=async c=>{const s=I.transaction('docs').objectStore('docs'),g=IDBKeyRange.bound(c+'/',c+'/\uffff'),[k,v]=await Promise.all([q(s.getAllKeys(g)),q(s.getAll(g))]);return{metadata:{},docs:k.map((x,i)=>({id:x.slice(c.length+1),data:()=>v[i]}))}};
-  const tell=c=>L.filter(l=>l[0]==c).forEach(l=>get(c).then(l[1],l[2]));if(ch)ch.onmessage=e=>tell(e.data);
+  let I=null,wr=0;
+  const conn=async()=>{if(I)return I;const o=indexedDB.open('tajanote',1);o.onupgradeneeded=()=>o.result.createObjectStore('docs');I=await Promise.race([q(o),new Promise((_,n)=>setTimeout(n,5000))]);I.onclose=()=>I=null;return I};
+  /* f는 거래를 연 자리에서 바로 돌린다. 연결이 끊겨 있으면 한 번 다시 연다 */
+  const tx=async(m,f)=>{for(let g=0;;g++){const d=await conn();let t;try{t=d.transaction('docs',m)}catch(e){I=null;if(g)throw e;continue}try{return await f(t,t.objectStore('docs'))}catch(e){I=null;throw e}}};
+  const done=t=>new Promise((y,n)=>{t.oncomplete=()=>{wr++;y()};t.onerror=t.onabort=()=>n(t.error)});
+  await conn();const L=[],ch=window.BroadcastChannel?new BroadcastChannel('tajanote'):null;
+  const get=async c=>{const g=IDBKeyRange.bound(c+'/',c+'/\uffff'),[k,v]=await tx('readonly',(t,s)=>Promise.all([q(s.getAllKeys(g)),q(s.getAll(g))]));return{metadata:{},docs:k.map((x,i)=>({id:x.slice(c.length+1),data:()=>v[i]}))}};
+  const tell=c=>L.filter(l=>l[0]==c).forEach(l=>{const w=wr;get(c).then(x=>w==wr?l[1](x):tell(c),()=>{})});if(ch)ch.onmessage=e=>tell(e.data);
   return{collection:c=>({get:()=>get(c),onSnapshot(f,e){const l=[c,f,e||(()=>{})];L.push(l);get(c).then(f,l[2]);return()=>L.splice(L.indexOf(l),1)}}),
-    bulk:E=>new Promise((y,n)=>{const t=I.transaction('docs','readwrite'),s=t.objectStore('docs');for(const[p,v]of E)s.put(v,p);t.oncomplete=()=>{new Set(E.map(([p])=>p.split('/')[0])).forEach(c=>ch?.postMessage(c));y()};t.onerror=t.onabort=()=>n(t.error)}),
-    doc:p=>({set:v=>new Promise((y,n)=>{const t=I.transaction('docs','readwrite');t.objectStore('docs').put(v,p);t.oncomplete=()=>{ch?.postMessage(p.split('/')[0]);y()};t.onerror=t.onabort=()=>n(t.error)})})};
+    bulk:async E=>{await tx('readwrite',(t,s)=>{for(const[p,v]of E)s.put(v,p);return done(t)});new Set(E.map(([p])=>p.split('/')[0])).forEach(c=>ch?.postMessage(c))},
+    doc:p=>({set:async(v,b)=>{let o=v;await tx('readwrite',(t,s)=>{const d=done(t);if(!b)s.put(v,p);else{const g=s.get(p);g.onsuccess=()=>{if(g.result&&JSON.stringify(g.result)!=JSON.stringify(b))o=merge3(b,v,g.result);s.put(o,p)}}return d});ch?.postMessage(p.split('/')[0]);return o}})};
 }
 /* 영어 교정과 주간 점검은 예전에 문장 노트에 있었다. 두 노트를 다 불러온 뒤 방향성 노트로 옮긴다(같은 것이 이미 있으면 겹치지 않게) */
 function splitEn(){
@@ -521,7 +541,7 @@ function sub(c){
   subs[c]=db.collection(c).onSnapshot(s=>{
     const first=!ready[c];if(first&&s.metadata.fromCache)return;
     clearTimeout(t);const n={};
-    s.docs.forEach(x=>{n[x.id]=JSON.parse(JSON.stringify(x.data()||{items:[]}))});
+    s.docs.forEach(x=>{const v=x.data()||{items:[]};if(!pend[c+'/'+x.id])base[c+'/'+x.id]=v;n[x.id]=tidy(cp(v),c)});
     for(const p in pend){const[a,b]=p.split('/');if(a==c)n[b]=pend[p]}
     for(const d in n)n[d].items??=[];
     const same=!first&&JSON.stringify(n)==JSON.stringify(D[c]);
@@ -747,6 +767,7 @@ function todo(){const t=now(),L=['mr','sr','or'].map(c=>[c,'다시 풀기',redoL
   L.push(['es','문장 다시 해석',flat('es').filter(i=>i.kind=='b'&&S(i.sent)&&!i.done&&!i.mv&&due(i.d)<=t).length,1]);
   /* 여기부터는 있을 때만 뜬다 */
   for(const c of['mr','sr','or']){const n=similar(c).length;if(n)L.push([c,'비슷한 문제',n])}
+  for(const k of['kr','mr','er','sr','or']){const U=noSym(k);if(U.length)L.push([k,'기호 빠짐',U.length,0,U[0].d])}
   for(const k of['kd','mi','si','oi','es','ed']){const U=unmoved(k);if(U.length)L.push([k,NB[k].n+(NB[k].g?'':'으')+'로 옮기기',U.length,0,U[0][0]])}
   for(const c of['mr','sr','or'])if(k28On(NB[c].s)){const n=k28Ok(c)?0:lastWk(c).length,m=stopped(c).length;if(n)L.push([c,'발상 한 번 더',n,1]);if(m)L.push([c,'멈춘 문제',m,1])}
   const h=$('#todo');h.hidden=!!chk;h.innerHTML='<span>DAILY</span>'+L.map(([k,l,n,z,d])=>`<button type="button" data-todo="${k}" ${z?'data-tl':''} ${d?`data-td="${d}"`:''} ${n?'':'disabled'}><i style="background:${COL[NB[k].s][0]}"></i>${NB[k].s} ${l}<b>${n}</b></button>`).join('')}
@@ -779,7 +800,7 @@ function render(){
   if(chk)drawChk();else{week();list()}if(look=='st')stats();else if(look=='ref')guide();else if(look)all();stat();
 }
 const find=id=>items().find(i=>i.id==id);
-function add(kind,extra={},at){
+function add(kind,extra={},at){if(date>now())toast('아직 오지 않은 날이에요. 날짜를 확인해 주세요.');
   D[coll()]??={};D[coll()][date]??={items:[]};
   const last=items().at(-1),it={id:uid(),kind,t:Date.now(),...(last?.unit&&!extra.name&&NB[nb].kinds.i?{unit:last.unit}:{}),...(hasPos(NB[nb],kind)&&!extra.rid&&curBook()?{bk:curBook()}:{}),...extra};
   items().splice(at??items().length,0,it);foldKey();cur=it.id;op={};pg=null;touch();list();week();
@@ -846,6 +867,7 @@ function result(d,id,v){const c=coll();change(c,d,id,it=>{
   if(near(7))return'옮기지 않아요. 맞을 때까지 다시 적어요.';
   move(c,d,it,s);return`${sd(s)} · 오늘로 옮겼어요. 다시 풀 날 ${md(rd(c,now()))}`})}
 /* 최근 7일에 기록만 하고 아직 정리하는 노트로 옮기지 않은 문항. 나중 날짜에 옮겨 적었어도 옮긴 것으로 친다 */
+const noSym=k=>flat(k).filter(i=>i.kind=='q'&&!i.from&&!i.s?.[0]&&i.d<now()&&i.d>=plus(now(),-14)&&['pg','no','loc0','loc'].some(x=>S(i[x])));
 function unmoved(k){const N=NB[k],R=D[N.src]||{},t=now();if(!ready[N.src]||!ready[N.c])return[];const I=flat(N.c);
   return Object.keys(R).filter(d=>d<=t&&d>=plus(t,-7)).sort().flatMap(d=>(R[d].items||[]).filter(i=>(N.pt?(i.tags||[]).includes(N.pt):N.g?i.s?.length:no1(i))&&!I.some(x=>x.rid==i.id||x.d>=d&&S(x.loc)&&S(x.loc)==S(i.loc)&&(x.bk||'')==(i.bk||''))).map(i=>[d,i]))}
 /* 안 푼 문제 1개로 확인할 것: △3으로 놓아준 문제(다음 공부 날부터)와 이름표가 2번째로 나온 문제 */
@@ -918,8 +940,8 @@ function sendWords(it){if(!ready.ew)return toast('불러오는 중이에요. 잠
 const span=(end=Infinity,back=0)=>{const ws=flat('kd').filter(i=>i.kind=='w').map(i=>i.t).filter(t=>t<end).sort((a,b)=>a-b);return back?(ws.length?[ws.at(-1-back)??0,ws.at(-back)]:[0,0]):[ws.at(-1)??0,end]};
 const krRate=(f,t)=>{const a=flat('kr').filter(i=>i.t>f&&i.t<=t&&i.s?.[0]),r=x=>x.length?x.filter(i=>i.s[0]=='○').length/x.length:null;return{n:a.length,r:r(a),sr:r(a.filter(i=>i.star))}};
 function engWeek({a,z}){const W0=flat('ew'),m=i=>W0.filter(x=>x.c?.[i]&&x.cd?.[i]>=a&&x.cd[i]<=z),q=(l,i,ok)=>l.length?l.filter(x=>ok.includes(x.c[i])).length/l.length:null,E=flat('er').filter(i=>i.d>=a&&i.d<=z),u=E.map(i=>parseFloat(i.ul)).filter(x=>x>=0);
-  return{a,z,p1:q(m(1),1,'○△'),p7:q(m(2),2,'○'),p28:q(m(3),3,'○'),mv:W0.filter(x=>x.from&&x.d>=a&&x.d<=z).length,grad:W0.filter(x=>x.c?.[3]=='○'&&x.cd[3]<=z).length,ul:u.length?(u.reduce((p,c)=>p+c)/u.length).toFixed(1)+'개':'–',tags:tally(E.flatMap(i=>i.tags||[]))}}
-function recWeek({a,z},c=coll()){const o={n:0,x:0,t:0,s1:0,s2:0,ai:0,hg:0},nx=[0,0];for(const d in D[c])if(d>=a&&d<=z){const p=D[c][d],u=auto(c,d),v=k=>k=='x'||k=='t'?Math.max(+p[k]||0,u[k]):+p[k]||0;for(const k of['n','x','t','s1','s2'])o[k]+=v(k);if(v('n')){nx[0]+=v('n');nx[1]+=v('x')}o.ai+=p.items.filter(i=>!i.from&&i.s?.[0]=='✕'&&i.lv=='AI').length;o.hg+=p.items.filter(i=>!i.from&&i.s?.[0]=='✕'&&/^(해설|강의)$/.test(i.lv||'')).length}{const w=flat(c[0]+'f').filter(i=>i.d>=a&&i.d<=z);o.s1+=w.filter(i=>i.kind=='a').length;o.s2+=w.filter(i=>i.kind=='e').length}o.r=nx[0]?nx[1]/nx[0]:null;return o}
+  return{a,z,p1:q(m(1),1,'○△'),p7:q(m(2),2,'○'),p28:q(m(3),3,'○'),mv:W0.filter(x=>x.from&&x.d>=a&&x.d<=z).length,grad:W0.filter(x=>x.c?.[3]=='○'&&x.cd?.[3]<=z).length,ul:u.length?(u.reduce((p,c)=>p+c)/u.length).toFixed(1)+'개':'–',tags:tally(E.flatMap(i=>i.tags||[]))}}
+function recWeek({a,z},c=coll()){const o={n:0,x:0,t:0,s1:0,s2:0,ai:0,hg:0},nx=[0,0];for(const d in D[c])if(d>=a&&d<=z){const p=D[c][d],u=auto(c,d),v=k=>k=='x'||k=='t'?Math.max(+p[k]||0,u[k]):k=='n'&&+p.n?Math.max(+p.n,v('x')+v('t')):+p[k]||0;for(const k of['n','x','t','s1','s2'])o[k]+=v(k);if(v('n')){nx[0]+=v('n');nx[1]+=v('x')}o.ai+=p.items.filter(i=>!i.from&&i.s?.[0]=='✕'&&i.lv=='AI').length;o.hg+=p.items.filter(i=>!i.from&&i.s?.[0]=='✕'&&/^(해설|강의)$/.test(i.lv||'')).length}{const w=flat(c[0]+'f').filter(i=>i.d>=a&&i.d<=z);o.s1+=w.filter(i=>i.kind=='a').length;o.s2+=w.filter(i=>i.kind=='e').length}o.r=nx[0]?nx[1]/nx[0]:null;return o}
 
 /* ---------- 통계: 적은 것에서 저절로 센다 ---------- */
 let per='w',at=now(),pick={};
@@ -977,7 +999,7 @@ const WK={국어:'kd',수학:'mi',영어:'ed',과학:'si',사회:'oi'};
 const wkOf=s=>{const L=flat(WK[s]).filter(i=>i.kind=='w'&&i.d<=now());return{cur:L.filter(i=>i.d>=sun(now())).at(-1),last:L.at(-1)}};
 /* 지난주에 적은 것이 있는데 이번 주에 아직 점검하지 않은 과목이 있으면 점을 띄운다. 일요일을 빠뜨려도 할 때까지 남는다 */
 const wkDue=()=>Object.keys(WK).some(s=>!wkOf(s).cur&&wrote(s,plus(sun(now()),-7),plus(sun(now()),-1)));
-function wkOpen(){$('#pickT').textContent='주간 점검';$('#pickB').innerHTML=`<p>일요일마다 과목별로 한 번이에요. 빠뜨렸으면 다음에 공부하는 날 먼저 해요.</p><div class="pg">${Object.keys(WK).map(s=>{const{cur,last}=wkOf(s),ok=ready[WK[s]];return`<button type="button" class="po" data-wk="${s}" ${ok?'':'disabled'}><i class="wkd" style="background:${COL[s][0]}"></i><span><b>${s}</b><small>${!ok?'불러오는 중':cur?`${md(cur.d)} ${wd(cur.d)}에 적었어요`:last?`지난번 ${md(last.d)} ${wd(last.d)}`:'아직 한 적 없어요'}</small></span><u>${cur?'✓':'시작'}</u></button>`}).join('')}</div>`;$('#pickModal').hidden=false}
+function wkOpen(){$('#pickT').textContent='주간 점검';$('#pickB').innerHTML=`<p>일요일마다 과목별로 한 번이에요. 빠뜨렸으면 다음에 공부하는 날 먼저 해요.</p><div class="pg">${Object.keys(WK).map(s=>{const{cur,last}=wkOf(s),ok=ready[WK[s]];return`<button type="button" class="po" data-wk="${s}" ${ok?'':'disabled'}><i class="wkd" style="background:${COL[s][0]}"></i><span><b>${s}</b><small>${!ok?'불러오는 중':cur?`${md(cur.d)} ${wd(cur.d)}에 적었어요`:last?`지난번 ${md(last.d)} ${wd(last.d)}`:'아직 한 적 없어요'}</small></span><u>${cur?'✓':'시작'}</u></button>`}).join('')}${(b=>cloud||b&&b>=plus(now(),-6)?'':`<button type="button" class="po" id="wkBk"><i class="wkd" style="background:var(--mut)"></i><span><b>백업</b><small>${b?`마지막 ${fullD(b)}`:'아직 한 적 없어요'}</small></span><u>하기</u></button>`)(ls.get('bk'))}</div>`;$('#pickModal').hidden=false}
 /* 접혀 있거나 다른 페이지에 있어도 펴서 보여 준다 */
 function openRow(id){foldKey();cur=id;op={};pg=null;list()}
 function wkGo(s){const{cur}=wkOf(s);$('#pickModal').hidden=true;look=false;date=cur?.d||now();const m=ls.get('last')||{};m[s]=WK[s];ls.set('last',m);setNb(WK[s]);if(cur){openRow(cur.id)}else add('w');$(`[data-id="${cur?.id||items().at(-1).id}"]`)?.scrollIntoView({block:'start'})}
@@ -1064,7 +1086,7 @@ function spd(c){const t=now(),w=sun(t),R=c[0]+'r',P=slow(c,plus(w,-7),plus(w,-1)
   return o}
 /* 오답 기록 문제의 아이디어 한 줄을 찾는다. 가져온 문제가 먼저, 그다음 교재·쪽·번호가 같은 것 */
 function ideaOf(p,d,it){const A=flat(p+'i').filter(i=>/^(q|mv)$/.test(i.kind)&&(S(i.idea)||S(i.label))),R=D[p+'r'],ids=new Set([it.id]);for(let f=it.from,g=0;f&&g<20;g++){ids.add(f.id);f=R?.[f.d]?.items.find(z=>z.id==f.id)?.from}
-  return A.filter(i=>ids.has(i.rid)).at(-1)||(S(it.loc)?A.filter(i=>S(i.loc)==S(it.loc)&&(i.bk||'')==(it.bk||'')).at(-1):null)}
+  return A.filter(i=>ids.has(i.rid)).at(-1)||(S(it.loc)?A.filter(i=>S(i.loc)==S(it.loc)&&(i.bk||'')==(it.bk||'')||S(it.no)&&posK(i)==posK(it)).at(-1):null)}
 const ideaT=(p,d,it)=>{const i=ideaOf(p,d,it);return i?`${S(i.label)?`<b>[${esc(S(i.label))}]</b> `:''}${esc(S(i.idea)||'발상 한 줄이 비어 있어요.')} <small>아이디어 ${md(i.d)}</small>`:'아이디어 노트에서 못 찾았어요. 적지 않았거나 교재·쪽·번호가 달라요.'};
 /* 첫 행동 1분: 남은 초를 단추에 보여 준다. 끝나는 시각으로 재서 화면을 다시 그려도 이어진다 */
 let tm=null;
@@ -1117,7 +1139,7 @@ const GW={
   교정:{a:[['교정','같은 실수를 막으려고 내가 정한 규칙. [이름] 신호 → 행동으로 적음'],['신호','문제에서 눈에 보이는 표현. 이게 보이면 교정을 쓸 때'],['행동','신호를 만나면 하는 일. 연필 자국이 남아야 함'],['재위반','이미 적은 교정을 새 문제에서 또 어긴 것'],['다시 설계','신호는 더 뚜렷하게, 행동은 더 작게 고쳐 쓰는 것']],
     b:[['백지 실패','백지 복습에서 못 떠올려 오늘 날짜로 다시 적은 교정']],
     k:[['함정','오답 선지를 틀리게 만든 방식'],['방향성','정답으로 가는 읽기 방향'],['원리 정리','같은 태그의 교정이 3개 모이면 공통점을 신호·행동·주의로 묶는 것']]},
-  '풀이 정리':{x:[['원리 이름표','문제를 푼 원리의 이름. 예: '],['발상 한 줄','막힌 곳을 풀리게 한 생각 한 문장'],['별해','맞힌 문제의 다른 풀이'],['재도전','다시 풀어 또 막혀서 오늘 날짜로 새로 적은 문제'],['풀 때 확신했음','맞았다고 믿었는데 틀린 ✕에 누름. 내 판단이 얼마나 맞는지 통계에 나옴'],['비슷한 문제','같은 원리의 안 푼 문제. 이름표가 2번째 나오거나 △3이 되면 1개 풂'],['원리 정리','같은 이름표의 문제가 3개 모이면 공통점을 신호·행동·주의로 묶는 것']]},
+  '풀이 정리':{x:[['원리 이름표','문제를 푼 원리의 이름. 예: '],['발상 한 줄','막힌 곳을 풀리게 한 생각 한 문장'],['별해','맞힌 문제의 다른 풀이'],['재도전','다시 풀어 또 막혀서 오늘 날짜로 새로 적은 문제'],['기호 빠짐','○·△·✕를 안 누른 문제. 기호가 없으면 다시 풀 문제로 안 돌아옴'],['풀 때 확신했음','맞았다고 믿었는데 틀린 ✕에 누름. 내 판단이 얼마나 맞는지 통계에 나옴'],['비슷한 문제','같은 원리의 안 푼 문제. 이름표가 2번째 나오거나 △3이 되면 1개 풂'],['원리 정리','같은 이름표의 문제가 3개 모이면 공통점을 신호·행동·주의로 묶는 것']]},
   '단어와 문장':{e:[['붙이기','단어를 듣고, 소리 내고, 예문에서 읽어 외우는 것'],['확인 칸','그날 끝, 다음 날, 7일 뒤, 28일 뒤에 떠올린 결과'],['옮긴 단어','못 떠올려 오늘 페이지에 다시 적은 단어'],['놓친 확인','쉬는 날이라 못 한 7일·28일 확인. 하루에 한 날짜씩 나옴'],['졸업','28일 뒤 칸까지 ○를 받아 다 외운 단어'],['통과율','확인한 단어 가운데 떠올린 비율'],['막힌 문장','단어를 다 아는데도 잘못 해석한 문장']]},
   '다시 떠올리기':{b:[['백지 복습','노트를 덮고 떠올려 적은 뒤 비교하는 것']],k:[['복기','그 주에 ○였던 문항을 어떻게 풀었는지 떠올리는 것. 다시 풀지 않음'],['28일 뒤 확인','일요일에 4주 전 교정을 이름만 보고 떠올리는 것']],
     x:[['7일 뒤 다시 풀기','오답 기록의 문제를 7일 뒤 해설 없이 다시 푸는 것'],['멈춤','✕가 3번 이어지거나 모두 4개라 다시 풀기를 멈춘 문제'],['△3','△가 3번 이어져 놓아준 문제. 새 문제로 확인함'],['분석 완료','방법을 바꿔도 또 막혀서 정리만 하고 놓아준 문제'],['28일 뒤 확인','일요일에 4주 전 개념과 교정을 이름만 보고 떠올리는 것'],['발상 한 번 더','일요일에 지난주에 끝난 문제의 발상만 떠올리는 것']]},
@@ -1247,6 +1269,12 @@ async function backup(){
   const st=stamp(new Date());
   if(await saveFile(`노트_백업_${st.replace(' ','_').replace(':','시')}분.json`,JSON.stringify({app:'타자노트',v:1,at:new Date().toISOString(),docs}),'application/json')){ls.set('bk',st);side();toast('백업했어요. 파일 앱에 있는지 확인해 주세요.')}
 }
+const ARR=/^(s|tags|c|cd|tp|u|br|ok|sent2)$/,OBJ=/^(mv|from|fu)$/,TXT=/^(kind|name|sig|act|label|idea|bk|pg|no|loc0|loc|w|m|r|rt|end|rid|lv|sent|why|ans|hw|tr|gye|pack|unit|area|gk|min|td)$/;
+function tidy(v,c){const N=Object.values(NB).find(n=>n.c==c);if(!Array.isArray(v.items)){v.items=[];return v}
+  v.items=v.items.filter(i=>i&&typeof i=='object'&&i.id);for(const i of v.items){for(const k in i){const x=i[k];
+    if(ARR.test(k)){if(!Array.isArray(x))delete i[k];else if(k=='br')i[k]=x.filter(y=>Array.isArray(y)&&y.length==2);else if(k!='u'&&x.some(y=>typeof y!='string'))i[k]=/^(c|cd|ok)$/.test(k)?x.map(y=>typeof y=='string'?y:''):x.filter(y=>typeof y=='string')}
+    else if(OBJ.test(k)){if(!x||typeof x!='object'||typeof x.d!='string')delete i[k]}
+    else if(TXT.test(k)&&typeof x!='string'){if(typeof x=='number')i[k]=String(x);else delete i[k]}}if(N?.kinds&&!N.kinds[i.kind]&&!/^[a-z][a-z0-9]{0,3}$/.test(i.kind||''))i.kind=Object.keys(N.kinds)[0]}return v}
 /* 불러온 파일은 모양을 확인하고, 기호와 번호 칸에서 화면을 깨뜨릴 글자를 뺀다 */
 function clean(v,free){if(typeof v=='string')return free?v:v.replace(/[<>"'&`]/g,'');if(Array.isArray(v))return v.map(x=>clean(x,free));if(v&&typeof v=='object')return Object.fromEntries(Object.entries(v).filter(([k])=>/^[\w-]+$/.test(k)&&k!='__proto__').map(([k,x])=>[k,clean(x,FREE.has(k))]));return v}
 const FREE=new Set(['gt','tk1','tk2','tk3','mq','mg','mw','nm','pg','no','loc0','pl','int','chg','mscore','mleft','mt1','mt2','mt3','mskip','mback','mok','mfix','merr','md0','md1','md2','md3','me0','me2','me4','mshk','mshn','mnote','label','gye','idea','loc','pack','name','sig','act','note','ans','why','path','area','names','r1','r2','mock','trap','next','plus','memo','mean','exm','sent','tr','a1','a7','grad','ul','lis','tag','man','unit','src','hw','re2','wd','sent2','w','m','min','tp','sil','gk','cg','ch','foc']);
@@ -1255,14 +1283,14 @@ async function readBackup(f){
   try{const j=JSON.parse(await f.text());if(j.app!='타자노트'||!j.docs)throw 0;inc={};let n=0;
     for(const[p,v]of Object.entries(j.docs)){const[c,d]=p.split('/');if(!COLS.includes(c)||!v||typeof v!='object')continue;
       if(c=='map'){if(MAP[d])inc[p]=clean(v);else if(d=='books')inc[p]=Object.fromEntries(Object.entries(clean(v)).filter(([k,b])=>/^[\w-]+$/.test(k)&&b&&COL[b.s]&&typeof b.nm=='string'));else if(d=='spd'||d=='done')inc[p]=clean(v);else if(d=='aims')inc[p]=Object.fromEntries(Object.entries(v).filter(([k,x])=>/^[mso]\d{4}-\d\d-\d\d$/.test(k)&&x&&typeof x=='object').map(([k,x])=>[k,{cg:S(x.cg),ch:S(x.ch)}]));else if(d=='marks')inc[p]=Object.fromEntries(Object.entries(v).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&(x=='auto'||Array.isArray(x))).map(([k,x])=>[k,x=='auto'?x:x.filter(y=>typeof y=='string').slice(0,5)]));else if(d=='focus')inc[p]=Object.fromEntries(Object.entries(v).filter(([k,x])=>/^\d{4}-\d\d-\d\d$/.test(k)&&(x=='auto'||Array.isArray(x))).map(([k,x])=>[k,x=='auto'?x:readT(x.join(''))]));continue}
-      if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const x=clean(v);x.items=(Array.isArray(x.items)?x.items:[]).filter(i=>i&&/^[\w-]+$/.test(i.id)&&typeof i.kind=='string');n+=x.items.length;inc[p]=x}
-    $('#askText').textContent=`${j.at?fullD(stamp(new Date(j.at)))+'에 저장한 ':''}백업이에요. 적은 것 ${n}개가 들어 있어요. 합치면 없는 것만 더해요.`;$('#dataModal').hidden=true;$('#askModal').hidden=false;
+      if(!/^\d{4}-\d\d-\d\d$/.test(d))continue;const x=clean(v);x.items=(Array.isArray(x.items)?x.items:[]).filter(i=>i&&/^[\w-]+$/.test(i.id)&&typeof i.kind=='string');tidy(x,c);n+=x.items.length;inc[p]=x}
+    $('#askText').textContent=`${j.at?fullD(stamp(new Date(j.at)))+'에 저장한 ':''}백업이에요. 적은 것 ${n}개가 들어 있어요. 합치면 없는 것은 더하고, 같은 것은 나중에 고친 쪽을 남겨요.`;$('#dataModal').hidden=true;$('#askModal').hidden=false;
   }catch{toast('노트 백업 파일이 아니에요.')}
 }
 async function applyBackup(rep){
   $('#askModal').hidden=true;if(!inc||!await loadAll())return;const old=JSON.parse(JSON.stringify(D)),put=(c,d,v)=>{(D[c]??={})[d]=v;ready[c]=1;pend[c+'/'+d]=JSON.parse(JSON.stringify(v))};
   if(rep)for(const c of COLS)for(const d in D[c]||{})if(!inc[c+'/'+d])put(c,d,c=='map'?{}:{items:[]});
-  for(const[p,v]of Object.entries(inc)){const[c,d]=p.split('/'),o=D[c]?.[d];if(rep||!o)put(c,d,v);else if(c=='map')put(c,d,{...v,...o});else{const h=new Set((o.items||[]).map(i=>i.id));put(c,d,{...v,...o,items:[...(o.items||[]),...v.items.filter(i=>!h.has(i.id))]})}}
+  for(const[p,v]of Object.entries(inc)){const[c,d]=p.split('/'),o=D[c]?.[d];if(rep||!o)put(c,d,v);else if(c=='map')put(c,d,{...v,...o});else{const h=new Set((o.items||[]).map(i=>i.id)),V=new Map(v.items.map(i=>[i.id,i]));put(c,d,{...later(o,v,'hts'),items:[...(o.items||[]).map(i=>V.has(i.id)?later(i,V.get(i.id),'ts'):i),...v.items.filter(i=>!h.has(i.id))]})}}
   splitEn();ls.set('pend',pend);flush();render();
   undo=()=>{for(const c of COLS)for(const d in D[c]||{})put(c,d,old[c]?.[d]||(c=='map'?{}:{items:[]}));ls.set('pend',pend);flush();render()};toast(rep?'백업으로 바꿨어요.':'백업을 합쳤어요.','되돌리기');
 }
@@ -1314,7 +1342,7 @@ document.addEventListener('click',e=>{
     case'merge':return applyBackup(false);case'replace':return applyBackup(true);
     case'theme':{const R=document.documentElement,dk=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dk?'light':'dark';ls.set('theme',R.dataset.theme);return}}
   if(b.id=='exB')return openEx();
-  if(b.id=='wkB')return wkOpen();
+  if(b.id=='wkB')return wkOpen();if(b.id=='wkBk'){$('#pickModal').hidden=true;return backup()}
   if(x.wk)return wkGo(x.wk);
   if(x.bk){const s=NB[nb].s;cb[s]=x.bk;ls.set('cb',cb);heads();return bookBar()}
   if(x.bkm!==undefined){bkT=x.bkm;return bookEdit()}
@@ -1357,7 +1385,7 @@ document.addEventListener('click',e=>{
   if(x.ks){const n=+x.ks[0],v=x.ks[1],s=[...(it.s||[])];if(s[n]==v)s.length=n;else{s[n]=v;if(!n)s.length=1}it.s=s;touch();redraw(sec,it);return heads()}
   if(x.sy){it.s=it.s?.[0]==x.sy?[]:[x.sy];if(it.s[0]!='✕')delete it.sure;touch();redraw(sec,it);return heads()}
   if(x.an){const C=S(it[x.an]).split('→').map(S).filter(v=>NUM5.includes(v)),m=+x.mx,on=C.includes(x.v);it[x.an]=(on?C.filter(v=>v!=x.v):m>1?[...C,x.v].slice(-m):[x.v]).join(' → ');touch();return redraw(sec,it)}
-  if(x.as){const k=x.as,old=it[k];it[k]='';undo=()=>{const z=find(it.id);z[k]=old;touch();list()};toast('글로 적은 답을 지웠어요.','되돌리기');touch();return redraw(sec,it)}
+  if(x.as){const k=x.as,old=it[k];it[k]='';undo=()=>{const z=find(it.id);if(!z)return;z[k]=old;touch();list()};toast('글로 적은 답을 지웠어요.','되돌리기');touch();return redraw(sec,it)}
   if(x.sv){it[x.sv]=it[x.sv]==x.v?'':x.v;touch();return redraw(sec,it)}
   if(x.tw!==undefined){const i=+x.tw,k=[it.ok?.[0]||'',it.ok?.[1]||''];if(!k[i]&&k[1-i]==now())return toast('다른 날에 한 번 더 성공해야 해요.');k[i]=k[i]?'':now();it.ok=k;touch();return redraw(sec,it)}
   if(x.lv){it.lv=it.lv==x.lv?'':x.lv;touch();return redraw(sec,it)}
@@ -1378,7 +1406,9 @@ document.addEventListener('click',e=>{
     if(NB[nb].r&&it.r)o.push(['다시 푼 결과 지우기',()=>D[coll()][it.mv?.d]?.items.find(x=>x.id==it.mv.id)?.r?toast(`${md(it.mv.d)}에 다시 푼 결과가 있어요. 그것부터 지워요.`):change(coll(),date,it.id,i=>{if(i.mv)unmove(coll(),i);for(const k of['r','rt','end','mv','fu'])delete i[k];return'결과를 지웠어요.'})]);
     if(hasPos(NB[nb],it.kind))o.push(['교재 바꾸기',()=>{const z=v=>()=>{const y=find(it.id);if(!y)return;y.bk=v;touch();heads();list()},B=books();if(!B.length){bkT='';return bookEdit()}setTimeout(()=>pop(b,[...B.map(x=>[x.n,z(x.id)]),['교재 없음',z('')]]))}]);if(it.kind!='w'&&!/[rhf]$|^ew$/.test(nb))o.push([nb=='kd'&&it.kind!='p'?'백지 실패, 오늘 날짜로 다시 적기':'오늘 날짜로 옮기기',()=>carry(find(it.id))]);if(NB[nb].g&&/q|mv/.test(it.kind)&&it.name)o.push(['교정만 오늘 다시 적기',()=>carry(find(it.id),1)]);
     if(i)o.push(['위로',mv(-1)]);if(i<a.length-1)o.push(['아래로',mv(1)]);
-    o.push(['지우기',()=>{const c=coll(),d=date,j=at(),[z]=items().splice(j,1);touch();undo=()=>{D[c][d].items.splice(j,0,z);touch(c,d);render()};toast('지웠어요.','되돌리기');render()}]);return pop(b,o)}
+    o.push(['지우기',()=>{const c=coll(),d=date,j=at(),[z]=items().splice(j,1),f=z.from,g=NB[nb].r&&f&&!z.r&&D[c][f.d]?.items.find(x=>x.id==f.id&&x.mv?.id==z.id),old=g&&cp(g);touch();
+      if(g){for(const k of g.r=='○'?['mv']:['r','rt','end','mv','fu'])delete g[k];touch(c,f.d)}
+      undo=()=>{D[c][d].items.splice(j,0,z);touch(c,d);if(g){const q=D[c][f.d].items,n=q.findIndex(x=>x.id==f.id);if(n>=0)q[n]=old;touch(c,f.d)}render()};toast(g&&g.r!='○'?'지웠어요. 원래 문제는 다시 풀 문제로 돌아가요.':'지웠어요.','되돌리기');render()}]);return pop(b,o)}
 });
 const own=()=>{const P=ps.P,v=$('#pickI').value.replace(/[,·→〈〉]/g,' ').replace(/ +/g,' ').trim();if(!v)return $('#pickI').focus();const w=P.pre?P.pre(v):v;if(P.cur.includes(w)){$('#pickI').value='';return}putPick(w)};
 function redraw(sec,it){const t=document.createElement('div'),n=nums()[it.id]||0;t.innerHTML=nb=='ew'?wrow(it,n):card(it,n);const y=t.firstChild;sec.replaceWith(y);y.querySelectorAll('textarea').forEach(area)}
@@ -1422,7 +1452,12 @@ document.addEventListener('pointerup',()=>{if(npDn)setTimeout(()=>{if(npDn)npShu
 document.addEventListener('focusin',e=>{const f=e.target;if(f.dataset?.np!==undefined)npOpen(f);else if(npI&&!npDn&&!f.closest?.('#np'))npShut()});
 document.addEventListener('click',e=>{const f=e.target;if(f.dataset?.np!==undefined&&!npI)npOpen(f)});
 addEventListener('resize',()=>npI?.isConnected&&npOpen(npI));
+const nk=s=>S(s).replace(/\s+/g,'').toLowerCase(),posK=i=>[i.bk||'',nk(i.pg).replace(/^0+(?=\d)/,''),nk(i.no).replace(/^0+(?=\d)|번$/g,''),nk(i.loc0)].join('|');
 document.addEventListener('change',e=>{const g=e.target,gs=g.closest?.('.it'),gi=gs&&find(gs.dataset.id);
+  if(gi){const k=g.dataset.k,R=flat().filter(i=>i.id!=gi.id),d=x=>x.d==date?'오늘 이미 적은 ':md(x.d)+'에도 적은 ';
+    if(/^(pg|no)$/.test(k)&&S(gi.pg)&&S(gi.no)&&!gi.from){const x=R.filter(i=>!i.from&&i.kind==gi.kind&&posK(i)==posK(gi)).at(-1);if(x)toast(d(x)+'문제예요.')}
+    if(nb=='ew'&&k=='w'&&S(gi.w)&&!gi.from){const x=R.filter(i=>nk(i.w)==nk(gi.w)).at(-1);if(x)toast(d(x)+'단어예요.')}
+    if(k=='label'||k=='name'&&!/c$/.test(nb)){const v=lab(gi[k]),L=R.map(i=>lab(i[k])).filter(x=>x&&nk(x)==nk(v));if(v&&L.length&&!L.includes(v)){gi[k]=g.value=L.at(-1);touch();toast(`전에 쓴 "${L.at(-1)}"로 맞췄어요.`)}}}
   if(e.target.id=='fileIn'){const f=e.target.files[0];return f&&readBackup(f)}if(e.target.dataset?.h){const b=$('#head [data-rdcal]');if(b)b.textContent=rdT()}});
 document.addEventListener('click',e=>{const mx=e.target.closest?.('[data-mkx]');if(mx){mkX={key:coll()+date,v:mx.getAttribute('aria-expanded')!='true'};return heads()}if(!e.target.closest?.('[data-mkt]'))return;mkS={key:coll()+date,v:!$('#head .mkb .fs')};heads()});
 document.addEventListener('keydown',e=>{
@@ -1459,7 +1494,7 @@ const start=async d=>{
   cloud=!!db;if(!db)try{db=await localDB()}catch{db=null}
   if(!db){mode='off';for(const N of Object.values(NB)){D[N.c]??={};ready[N.c]=1}for(const p in pend){const[a,b]=p.split('/');(D[a]??={})[b]=pend[p]}splitEn();return render()}
   mode='on';subAll();
-  db.collection('map').onSnapshot(s=>{D.map??={};s.docs.forEach(x=>{if(!pend['map/'+x.id]&&x.data())D.map[x.id]={...x.data()}});if(look===true){if(!$('#q')?.value)all()}else if(!look&&!document.activeElement?.closest?.('input,textarea,.modal'))render()},()=>{});
+  db.collection('map').onSnapshot(s=>{D.map??={};s.docs.forEach(x=>{if(!pend['map/'+x.id]&&x.data()){base['map/'+x.id]=x.data();D.map[x.id]={...x.data()}}});if(look===true){if(!$('#q')?.value)all()}else if(!look&&!document.activeElement?.closest?.('input,textarea,.modal'))render()},()=>{});
 };
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data);
 if(!window.claude&&/^https?:$/.test(location.protocol)){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
