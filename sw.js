@@ -1,5 +1,5 @@
 // 한 번 연 뒤에는 인터넷 없이도 열려요. 인터넷이 있으면 새 파일을 먼저 받으니, 고친 파일을 올리기만 하면 돼요.
-const NAME='tajanote-1',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
+const NAME='tajanote-2',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('tajanote-')&&n!==NAME).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
